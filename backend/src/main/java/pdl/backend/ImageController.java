@@ -4,9 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import javax.imageio.ImageIO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,27 +32,14 @@ public class ImageController {
 
   private final ImageDao imageDao;
 
-  @Autowired
-  public ImageController(ImageDao imageDao) {
-    this.imageDao = imageDao;
-  }
+  public ImageController(ImageDao imageDao) { this.imageDao = imageDao; }
 
-  public BufferedImage byteArrayToImage(byte[] imageBytes, String format,
-                                        String outputPath) throws IOException {
-    try (ByteArrayInputStream bais = new ByteArrayInputStream(imageBytes)) {
-      BufferedImage image = ImageIO.read(bais);
-      if (image != null) {
-        File outputFile = new File(outputPath);
-        ImageIO.write(image, format, outputFile);
-        System.out.println("Image créée avec succès : " + outputPath);
-
-        return image;
-      } else {
-        System.err.println(
-            "Erreur : Impossible de convertir les bytes en image.");
-      }
-      return null;
+  public byte[] readFileToByteArray(File file) throws IOException {
+    byte[] bytesArray = new byte[(int)file.length()];
+    try (InputStream inputStream = new FileInputStream(file)) {
+      inputStream.read(bytesArray);
     }
+    return bytesArray;
   }
 
   // affichage de l'image avec imagedao en fonction de son id dasn img dao et
@@ -59,15 +48,19 @@ public class ImageController {
                   produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?>
   getImage(@PathVariable("id") int id) throws IOException {
+
     if (imageDao.retrieve(id).isPresent()) {
-      byte[] imageData = imageDao.retrieve(id).get().getImage();
-      System.out.println("BYTE IMG: " + imageData);
-      return ResponseEntity.ok()
-          .contentType(MediaType.IMAGE_JPEG)
-          .body(byteArrayToImage(imageData, ".jpg", "/images"));
-    } else {
-      return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+      Image image = imageDao.retrieve(id).get();
+
+      File folder_images = new File("./images");
+      if (folder_images.isDirectory()) {
+        File file = new File("./images/" + image.getName());
+        return ResponseEntity.ok()
+            .contentType(image.getType())
+            .body(readFileToByteArray(file));
+      }
     }
+    return new ResponseEntity<>(HttpStatus.NOT_FOUND);
   }
 
   // suppresion d'une image en fonction de l'id : curl -X
@@ -91,7 +84,8 @@ public class ImageController {
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file,
                                     RedirectAttributes redirectAttributes)
       throws IOException {
-    if (!file.getContentType().equals(MimeTypeUtils.IMAGE_JPEG_VALUE)) {
+    if (!file.getContentType().equals(MimeTypeUtils.IMAGE_JPEG_VALUE) &&
+        !file.getContentType().equals(MimeTypeUtils.IMAGE_PNG_VALUE)) {
       return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
           .body("Seuls les fichiers JPEG sont autorisés.");
     }
@@ -106,6 +100,13 @@ public class ImageController {
 
     // Sauvegarde en base de données
     imageDao.create(newImg);
+
+    File folder = new File("./images");
+
+    File destinationFile = new File(folder, name);
+    try (FileOutputStream fos = new FileOutputStream(destinationFile)) {
+      fos.write(file.getBytes());
+    }
 
     return ResponseEntity.status(HttpStatus.CREATED)
         .body("Image ajoutée avec succès.");

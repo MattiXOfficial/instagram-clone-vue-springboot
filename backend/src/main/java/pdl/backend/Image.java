@@ -1,5 +1,7 @@
 package pdl.backend;
 
+import org.springframework.http.MediaType;
+
 public class Image {
   /*
    * Classe orientée objet qui représente une image
@@ -12,6 +14,7 @@ public class Image {
   public String format;
   public String size;
   public byte[] image;
+  public MediaType mediaType;
 
   public Image(int id, String name, String format, String size, byte[] img) {
     this.id = id;
@@ -19,6 +22,12 @@ public class Image {
     this.format = format;
     this.size = size;
     this.image = img;
+
+    if (format.equals("jpg") || format.equals("jpeg")) {
+      mediaType = MediaType.IMAGE_JPEG;
+    } else {
+      mediaType = mediaType.IMAGE_PNG;
+    }
   }
 
   public int getId() { return id; }
@@ -30,4 +39,6 @@ public class Image {
   public String getSize() { return size; }
 
   public byte[] getImage() { return image; }
+
+  public MediaType getType() { return mediaType; }
 }
