@@ -15,6 +15,7 @@ public class Image {
   public String size;
   public byte[] image;
   public MediaType mediaType;
+  public int count;
 
   public Image(int id, String name, String format, String size, byte[] img) {
     this.id = id;
