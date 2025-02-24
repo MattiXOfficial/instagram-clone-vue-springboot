@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -8,27 +9,64 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
+import javax.imageio.ImageIO;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class ImageDao implements Dao<Image> {
+public class ImageDao implements Dao<Image>, InitializingBean {
 
   private final Map<Integer, Image> images = new HashMap<>();
   @Autowired private JdbcTemplate jdbcTemplate;
 
-  public ImageDao() {
-    /*final ClassPathResource imgFile = new ClassPathResource("test.jpg");
-    byte[] fileContent;
-    try {
-      fileContent = Files.readAllBytes(imgFile.getFile().toPath());
-      Image img = new Image("test.jpg", fileContent);
-      images.put(img.getId(), img);
-    } catch (final IOException e) {
-      e.printStackTrace();
-    }*/
+  public ImageDao() {}
+
+  public byte[] readFileToByteArray(File file) throws IOException {
+    byte[] bytesArray = new byte[(int)file.length()];
+    try (InputStream inputStream = new FileInputStream(file)) {
+      inputStream.read(bytesArray);
+    }
+    return bytesArray;
+  }
+
+  @Override
+  public void afterPropertiesSet() throws Exception {
+    // Drop table
+    jdbcTemplate.execute("DROP TABLE IF EXISTS images");
+
+    // Create table
+    this.jdbcTemplate.execute(
+        "CREATE TABLE IF NOT EXISTS images (id bigserial PRIMARY KEY, name character varying(255), img bytea NOT NULL, size character varying(255), format character varying(255))");
+
+    // récupérer le dossier images
+    File folder_images = new File("./images");
+    if (folder_images.isDirectory()) {
+      for (final File fileEntry : folder_images.listFiles()) {
+        // ajout des fichiers dans la bdd
+        if (fileEntry.getName().contains("jpg") ||
+            fileEntry.getName().contains("png")) {
+
+          String name = fileEntry.getName();
+          BufferedImage bimg = ImageIO.read(fileEntry.getAbsoluteFile());
+          int width = bimg.getWidth();
+          int height = bimg.getHeight();
+          Image newImg =
+              new Image(0, name, name.substring(name.length() - 3),
+                        width + "x" + height, readFileToByteArray(fileEntry));
+
+          // Sauvegarde en base de données
+          create(newImg);
+
+        } else {
+          System.err.println(fileEntry.getName() +
+                             ": Fichier n'est pas au bon format.");
+        }
+      }
+    } else {
+      System.err.println("Le dossier images n'existe pas.");
+    }
   }
 
   @SuppressWarnings("deprecation")
@@ -59,17 +97,11 @@ public class ImageDao implements Dao<Image> {
                          rs.getBytes("img")));
   }
 
-  public byte[] readFileToByteArray(File file) throws IOException {
-    byte[] bytesArray = new byte[(int)file.length()];
-    try (InputStream inputStream = new FileInputStream(file)) {
-      inputStream.read(bytesArray);
-    }
-    return bytesArray;
-  }
-
   @Override
   public void create(final Image img) {
     if (!images.containsKey(img.getId())) {
+
+      System.out.println("LOOGOGGGOGOOG");
 
       String insertQuery =
           "INSERT INTO images (name, img, size, format) VALUES (?, ?, ?, ?)";
@@ -82,13 +114,13 @@ public class ImageDao implements Dao<Image> {
   }
 
   @Override
-  public void update(final Image img, final String[] params) {
-    // Not used
-  }
-
-  @Override
   public void delete(final Image img) {
     jdbcTemplate.update("DELETE img FROM images WHERE id = ?", img.getId());
     images.remove(img.getId());
+  }
+
+  @Override
+  public void update(Image t, String[] params) {
+    throw new UnsupportedOperationException("Unimplemented method 'update'");
   }
 }
