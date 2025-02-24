@@ -1,13 +1,13 @@
 package pdl.backend;
 
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 
 public interface Dao<T> {
-  
+
   void create(final T t);
 
-  Optional<T> retrieve(final long id);
+  Optional<T> retrieve(final int id);
 
   List<T> retrieveAll();
 

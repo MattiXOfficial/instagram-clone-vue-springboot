@@ -1,30 +1,33 @@
 package pdl.backend;
 
 public class Image {
-  private static Long count = Long.valueOf(0);
-  private Long id;
-  private String name;
-  private byte[] data;
+  /*
+   * Classe orientée objet qui représente une image
+   * et ses métadonnées.
+   *
+   */
 
-  public Image(final String name, final byte[] data) {
-    id = count++;
+  public int id;
+  public String name;
+  public String format;
+  public String size;
+  public byte[] image;
+
+  public Image(int id, String name, String format, String size, byte[] img) {
+    this.id = id;
     this.name = name;
-    this.data = data;
+    this.format = format;
+    this.size = size;
+    this.image = img;
   }
 
-  public long getId() {
-    return id;
-  }
+  public int getId() { return id; }
 
-  public String getName() {
-    return name;
-  }
+  public String getName() { return name; }
 
-  public void setName(final String name) {
-    this.name = name;
-  }
+  public String getFormat() { return format; }
 
-  public byte[] getData() {
-    return data;
-  }
+  public String getSize() { return size; }
+
+  public byte[] getImage() { return image; }
 }
