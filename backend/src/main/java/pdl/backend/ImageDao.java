@@ -7,7 +7,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
+
 import javax.imageio.ImageIO;
+
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -39,7 +41,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
         "CREATE TABLE IF NOT EXISTS images (id bigserial PRIMARY KEY, name character varying(255), img bytea NOT NULL, size character varying(255), format character varying(255))");
 
     // récupérer le dossier images
-    File folder_images = new File("./images");
+    File folder_images = new File("../images");
     if (folder_images.isDirectory()) {
       for (final File fileEntry : folder_images.listFiles()) {
         // ajout des fichiers dans la bdd

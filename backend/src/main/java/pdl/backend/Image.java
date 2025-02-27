@@ -9,13 +9,13 @@ public class Image {
    *
    */
 
-  public int id;
+  public long id;
   public String name;
   public String format;
   public String size;
   public byte[] image;
   public MediaType mediaType;
-  public int count;
+  private static Long count = Long.valueOf(0);
 
   public Image(int id, String name, String format, String size, byte[] img) {
     this.id = id;
@@ -27,11 +27,11 @@ public class Image {
     if (format.equals("jpg") || format.equals("jpeg")) {
       mediaType = MediaType.IMAGE_JPEG;
     } else {
-      mediaType = mediaType.IMAGE_PNG;
+      mediaType = MediaType.IMAGE_PNG;
     }
   }
 
-  public int getId() { return id; }
+  public long getId() { return id; }
 
   public String getName() { return name; }
 

@@ -1,8 +1,5 @@
 package pdl.backend;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
@@ -10,7 +7,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+
 import javax.imageio.ImageIO;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,6 +23,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 @RestController
 public class ImageController {
@@ -52,14 +55,16 @@ public class ImageController {
     if (imageDao.retrieve(id).isPresent()) {
       Image image = imageDao.retrieve(id).get();
 
-      File folder_images = new File("./images");
+      File folder_images = new File("../images");
       if (folder_images.isDirectory()) {
-        File file = new File("./images/" + image.getName());
+        File file = new File("../images/" + image.getName());
         return ResponseEntity.ok()
             .contentType(image.getType())
             .body(readFileToByteArray(file));
       }
     }
+    System.out.println("coucou;");
+    System.out.println(imageDao.retrieve(id));
     return new ResponseEntity<>(HttpStatus.NOT_FOUND);
   }
 
@@ -71,7 +76,7 @@ public class ImageController {
     if (imageDao.retrieve(id).isPresent()) {
       Image img = imageDao.retrieve(id).get();
       imageDao.delete(img);
-      return new ResponseEntity<>(HttpStatus.ACCEPTED);
+      return new ResponseEntity<>(HttpStatus.OK);
     } else {
       return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
@@ -101,7 +106,7 @@ public class ImageController {
     // Sauvegarde en base de données
     imageDao.create(newImg);
 
-    File folder = new File("./images");
+    File folder = new File("../images");
 
     File destinationFile = new File(folder, name);
     try (FileOutputStream fos = new FileOutputStream(destinationFile)) {
@@ -114,7 +119,7 @@ public class ImageController {
 
   // affichage la liste des images avec mapper et des nodes
   @RequestMapping(value = "/images", method = RequestMethod.GET,
-                  produces = "application/json; charset=UTF-8")
+                  produces = "application/json")
   @ResponseBody
   public ArrayNode
   getImageList() {
