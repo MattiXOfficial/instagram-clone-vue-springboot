@@ -176,7 +176,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   public void create(final Image img) {  
 
     String insertQuery =
-        "INSERT INTO images (name, img, size, format) VALUES (?, ?, ?, ?)";
+      "INSERT INTO images (name, img, size, format) VALUES (?, ?, ?, ?)";
 
     String insertDescriptorQuery = "INSERT INTO image_descriptors (image_id, histogram_2D, histogram_3D) VALUES (?, ?, ?)";
 
