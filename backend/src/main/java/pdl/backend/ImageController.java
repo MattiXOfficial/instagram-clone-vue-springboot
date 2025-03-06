@@ -63,8 +63,7 @@ public class ImageController {
             .body(readFileToByteArray(file));
       }
     }
-    System.out.println("coucou;");
-    System.out.println(imageDao.retrieve(id));
+
     return new ResponseEntity<>(HttpStatus.NOT_FOUND);
   }
 

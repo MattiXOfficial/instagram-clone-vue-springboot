@@ -1,10 +1,13 @@
 package pdl.backend;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,7 +39,6 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     // Drop table
     jdbcTemplate.execute("DROP TABLE IF EXISTS image_descriptors");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
-
 
     // Create table
     this.jdbcTemplate.execute(
@@ -102,14 +104,94 @@ public class ImageDao implements Dao<Image>, InitializingBean {
                          rs.getBytes("img")));
   }
 
+  /**
+   * Histogram 2d / 3d compute.
+   */
+
+  // Histogramme 2D (Teinte/Saturation) avec 256 bins
+  public static float[] computeHistogram2D(BufferedImage image) {
+      float[] histogram = new float[256];
+      Arrays.fill(histogram, 0);
+
+      int width = image.getWidth();
+      int height = image.getHeight();
+
+      for (int x = 0; x < width; x++) {
+          for (int y = 0; y < height; y++) {
+              Color color = new Color(image.getRGB(x, y));
+              float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
+              int bin = (int) (hsb[0] * 255); // Teinte en 256 bins
+              histogram[bin]++;
+          }
+      }
+
+      // Normalisation
+      for (int i = 0; i < histogram.length; i++) {
+          histogram[i] /= (width * height);
+      }
+
+      return histogram;
+  }
+
+  // Histogramme 3D (RGB) avec 256 bins x 3
+  public static float[] computeHistogram3D(BufferedImage image) {
+      float[] histogram = new float[768];
+      Arrays.fill(histogram, 0);
+
+      int width = image.getWidth();
+      int height = image.getHeight();
+
+      for (int x = 0; x < width; x++) {
+          for (int y = 0; y < height; y++) {
+              Color color = new Color(image.getRGB(x, y));
+              int rBin = color.getRed();
+              int gBin = 256 + color.getGreen();
+              int bBin = 512 + color.getBlue();
+
+              histogram[rBin]++;
+              histogram[gBin]++;
+              histogram[bBin]++;
+          }
+      }
+
+      // Normalisation
+      for (int i = 0; i < histogram.length; i++) {
+          histogram[i] /= (width * height);
+      }
+
+      return histogram;
+  }
+
+  private int getImageIdByName(String imageName) {
+    String query = "SELECT id FROM images WHERE name = ?";
+    
+    try {
+        return jdbcTemplate.queryForObject(query, new Object[]{imageName}, Integer.class);
+    } catch (EmptyResultDataAccessException e) {
+        return -1; // Retourne -1 si l'image n'est pas trouvée
+    }
+}
+
   @Override
   public void create(final Image img) {
 
     String insertQuery =
         "INSERT INTO images (name, img, size, format) VALUES (?, ?, ?, ?)";
 
-    jdbcTemplate.update(insertQuery, img.getName(), img.getImage(),
-                        img.getSize(), img.getFormat());
+    String insertDescriptorQuery = "INSERT INTO image_descriptors (image_id, histogram_2D, histogram_3D) VALUES (?, ?, ?)";
+
+    jdbcTemplate.update(insertQuery, img.getName(), img.getImage(), img.getSize(), img.getFormat());
+
+
+    // Conversion image en byte -> bufferedImage
+    ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(img.getImage());
+    
+    try {
+      BufferedImage image = ImageIO.read(byteArrayInputStream);
+      jdbcTemplate.update(insertDescriptorQuery, getImageIdByName(img.getName()), computeHistogram2D(image), computeHistogram3D(image));
+    } catch (IOException e) {
+      System.out.println("Erreur lors de l'ajout des histogrammes de l'image " + img.getName());
+    }
   }
 
   @Override
