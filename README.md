@@ -64,7 +64,7 @@ L'application est accessible via **http://localhost:8181** par défaut.
 
 | **Composant** | **Systèmes d’exploitation testés** | **Navigateurs testés** |
 |--------------|---------------------------------|----------------------|
-| **Serveur** | Ubuntu 20.04+, Debian 12 Bookworm | N/A |
+| **Serveur** | Debian 12 Bookworm | N/A |
 | **Client** | N/A | Brave, Google Chrome, Firefox |
 
 ## Contribution
