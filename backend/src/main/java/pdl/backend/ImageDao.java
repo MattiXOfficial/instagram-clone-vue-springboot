@@ -173,7 +173,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 }
 
   @Override
-  public void create(final Image img) { 
+  public void create(final Image img) {  
 
     String insertQuery =
         "INSERT INTO images (name, img, size, format) VALUES (?, ?, ?, ?)";
