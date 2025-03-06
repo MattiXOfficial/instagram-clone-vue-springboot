@@ -65,7 +65,7 @@ L'application est accessible via **http://localhost:8181** par défaut.
 | **Composant** | **Systèmes d’exploitation testés** | **Navigateurs testés** |
 |--------------|---------------------------------|----------------------|
 | **Serveur** | Debian 12 Bookworm | N/A |
-| **Client** | N/A | Brave, Google Chrome, Firefox |
+| **Client** | Linux, Windows | Brave, Google Chrome, Firefox |
 
 ## Contribution
 💡 Si vous souhaitez contribuer :  
