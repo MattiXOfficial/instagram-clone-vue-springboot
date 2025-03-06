@@ -40,7 +40,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS images (id bigserial PRIMARY KEY, name character varying(255), img bytea NOT NULL, size character varying(255), format character varying(255))");
 
-    // récupérer le dossier images
+    this.jdbcTemplate.execute("CREATE TABLE image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
+    
+        // récupérer le dossier images
     File folder_images = new File("../images");
     if (folder_images.isDirectory()) {
       for (final File fileEntry : folder_images.listFiles()) {
