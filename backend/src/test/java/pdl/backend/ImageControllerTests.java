@@ -84,7 +84,7 @@ public class ImageControllerTests {
   public void createImageShouldReturnSuccess() throws Exception {
     final ClassPathResource imgFile = new ClassPathResource("test.jpg");
     MockMultipartFile multipartFile = new MockMultipartFile(
-        "file", "test.jpg", "image/jpeg", imgFile.getInputStream());
+        "file", "test_image_test.jpg", "image/jpeg", imgFile.getInputStream());
     this.mockMvc
         .perform(
             MockMvcRequestBuilders.multipart("/images").file(multipartFile))
