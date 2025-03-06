@@ -2,10 +2,12 @@ package pdl.backend;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
+import org.mockito.internal.matchers.Null;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties.Io;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
@@ -13,11 +15,22 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -79,18 +92,60 @@ public class ImageControllerTests {
         .andExpect(status().isOk());
   }
 
+  
   @Test
-  @Order(7)
-  public void createImageShouldReturnSuccess() throws Exception {
+@Order(7)
+public void createImageShouldReturnSuccess() throws Exception {
+    // Définir le chemin de l'image
+    Path img = Paths.get("../images/test_image_test.jpg");
+
+    // Tentative de suppression du fichier s'il existe
+    try {
+        // Si le fichier existe, on le supprime
+        Files.deleteIfExists(img);
+    } catch (IOException e) {
+        System.out.println("Erreur lors de la suppression du fichier : " + e.getMessage());
+    }
+
+    // 1. Récupérer la liste des images via GET /images
+    String response = this.mockMvc.perform(get("/images"))
+            .andDo(print())
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+
+    // 2. Trouver l'image avec le nom "test_image_test.jpg" dans le JSON
+    ObjectMapper objectMapper = new ObjectMapper();
+    List<Map<String, Object>> images = objectMapper.readValue(response, List.class);
+
+    // Filtrer l'image avec le nom "test_image_test.jpg"
+    Optional<Map<String, Object>> imageToDeleteOpt = images.stream()
+            .filter(image -> "test_image_test.jpg".equals(image.get("name")))
+            .findFirst();
+
+    // Vérifier si l'image a été trouvée
+    if (imageToDeleteOpt.isPresent()) {
+        Map<String, Object> imageToDelete = imageToDeleteOpt.get();
+        Integer imageId = (Integer) imageToDelete.get("id");
+
+        // Supprimer l'image dans la base de données via l'API DELETE
+        this.mockMvc.perform(delete("/images/" + imageId))
+                .andDo(print())
+                .andExpect(status().isOk());
+    } else {
+        System.out.println("Image 'test_image_test.jpg' non trouvée dans la base de données.");
+    }
+
+    // Si le fichier n'existe pas, on le crée et on l'envoie via une requête multipart
     final ClassPathResource imgFile = new ClassPathResource("test.jpg");
     MockMultipartFile multipartFile = new MockMultipartFile(
-        "file", "test_image_test.jpg", "image/jpeg", imgFile.getInputStream());
-    this.mockMvc
-        .perform(
-            MockMvcRequestBuilders.multipart("/images").file(multipartFile))
-        .andDo(print())
-        .andExpect(status().isCreated());
-  }
+            "file", "test_image_test.jpg", "image/jpeg", imgFile.getInputStream());
+
+    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile))
+            .andDo(print())
+            .andExpect(status().isCreated());
+}
+
+  
 
   @Test
   @Order(8)
