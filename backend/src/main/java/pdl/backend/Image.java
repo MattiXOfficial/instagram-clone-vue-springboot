@@ -14,6 +14,8 @@ public class Image {
   public String format;
   public String size;
   public byte[] image;
+  public float[] histogram_2D;
+  public float[] histogram_3D;
   public MediaType mediaType;
   private static Long count = Long.valueOf(0);
 
@@ -42,4 +44,8 @@ public class Image {
   public byte[] getImage() { return image; }
 
   public MediaType getType() { return mediaType; }
+
+  public float[] getHistogram2D() { return histogram_2D; }
+
+  public float[] getHistogram3D() { return histogram_3D; }
 }

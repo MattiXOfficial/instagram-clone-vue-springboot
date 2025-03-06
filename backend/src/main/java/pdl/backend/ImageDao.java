@@ -105,7 +105,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   }
 
   /**
-   * Histogram 2d / 3d compute.
+   * Histogram 2d / 3d computing
    */
 
   // Histogramme 2D (Teinte/Saturation) avec 256 bins
@@ -144,13 +144,13 @@ public class ImageDao implements Dao<Image>, InitializingBean {
       for (int x = 0; x < width; x++) {
           for (int y = 0; y < height; y++) {
               Color color = new Color(image.getRGB(x, y));
-              int rBin = color.getRed();
-              int gBin = 256 + color.getGreen();
-              int bBin = 512 + color.getBlue();
+              int r = color.getRed();
+              int g = 256 + color.getGreen();
+              int b = 512 + color.getBlue();
 
-              histogram[rBin]++;
-              histogram[gBin]++;
-              histogram[bBin]++;
+              histogram[r]++;
+              histogram[g]++;
+              histogram[b]++;
           }
       }
 
@@ -162,6 +162,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
       return histogram;
   }
 
+  @SuppressWarnings("deprecation")
   private int getImageIdByName(String imageName) {
     String query = "SELECT id FROM images WHERE name = ?";
     
@@ -170,7 +171,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     } catch (EmptyResultDataAccessException e) {
         return -1; // Retourne -1 si l'image n'est pas trouvée
     }
-}
+  }
 
   @Override
   public void create(final Image img) {  
@@ -188,7 +189,11 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     
     try {
       BufferedImage image = ImageIO.read(byteArrayInputStream);
-      jdbcTemplate.update(insertDescriptorQuery, getImageIdByName(img.getName()), computeHistogram2D(image), computeHistogram3D(image));
+      float[] histo2d = computeHistogram2D(image);
+      float[] histo3d = computeHistogram3D(image);
+      img.histogram_2D = histo2d;
+      img.histogram_3D = histo3d;
+      jdbcTemplate.update(insertDescriptorQuery, getImageIdByName(img.getName()), histo2d, histo3d);
     } catch (IOException e) {
       System.out.println("Erreur lors de l'ajout des histogrammes de l'image " + img.getName());
     }
