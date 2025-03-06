@@ -32,6 +32,7 @@ Le client a été testé sur les navigateurs suivants :
 🔹 **Serveur** :
 - Java **JDK 17**  
 - PostgreSQL avec l’extension **pgvector**   
+- Maven ou Gradle pour la gestion des dépendances 
 
 🔹 **Client** :
 - Node.js (version recommandée : 18.x)  
@@ -42,8 +43,8 @@ Le client a été testé sur les navigateurs suivants :
 #### Installation client/serveur
 ```bash
 # Cloner le dépôt
-git clone https://github.com/monrepo.git
-cd monrepo/server
+git clone https://gitlab.emi.u-bordeaux.fr/pdl-l3/teams/2025/l2/l2a.git
+cd l2a
 
 # Installer les dépendances (si Maven est utilisé)
 mvn clean install  
@@ -63,15 +64,13 @@ L'application est accessible via **http://localhost:8181** par défaut.
 
 | **Composant** | **Systèmes d’exploitation testés** | **Navigateurs testés** |
 |--------------|---------------------------------|----------------------|
-| **Serveur** | Windows 10+, Ubuntu 20.04+, Debian Bookworm, macOS 11+ | N/A |
-| **Client** | N/A | Safari, Google Chrome, Firefox |
+| **Serveur** | Ubuntu 20.04+, Debian 12 Bookworm | N/A |
+| **Client** | N/A | Brave, Google Chrome, Firefox |
 
 ## Contribution
 💡 Si vous souhaitez contribuer :  
 1. Forkez le projet  
-2. Créez une nouvelle branche (`feature/ma_fonctionnalite`)  
-3. Effectuez vos modifications et ajoutez des tests  
-4. Ouvrez une **pull request** 🚀  
+2. Ouvrez une **pull request** 🚀  
 
 ## Licence
 📜 Ce projet est sous licence **MIT**.
