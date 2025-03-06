@@ -34,13 +34,15 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   @Override
   public void afterPropertiesSet() throws Exception {
     // Drop table
+    jdbcTemplate.execute("DROP TABLE IF EXISTS image_descriptors");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
+
 
     // Create table
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS images (id bigserial PRIMARY KEY, name character varying(255), img bytea NOT NULL, size character varying(255), format character varying(255))");
 
-    this.jdbcTemplate.execute("CREATE TABLE image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
+    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
     
         // récupérer le dossier images
     File folder_images = new File("../images");
