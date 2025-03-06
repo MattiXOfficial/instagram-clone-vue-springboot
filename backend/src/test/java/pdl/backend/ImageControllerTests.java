@@ -96,38 +96,39 @@ public class ImageControllerTests {
   @Test
 @Order(7)
 public void createImageShouldReturnSuccess() throws Exception {
-    // Définir le chemin de l'image
+  //code evite doublon et bug du test
+
+  // Définir le chemin de l'image local
     Path img = Paths.get("../images/test_image_test.jpg");
 
-    // Tentative de suppression du fichier s'il existe
+    // on supprime si existe en local
     try {
-        // Si le fichier existe, on le supprime
         Files.deleteIfExists(img);
     } catch (IOException e) {
         System.out.println("Erreur lors de la suppression du fichier : " + e.getMessage());
     }
 
-    // 1. Récupérer la liste des images via GET /images
+    // recupe list image json
     String response = this.mockMvc.perform(get("/images"))
             .andDo(print())
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
 
-    // 2. Trouver l'image avec le nom "test_image_test.jpg" dans le JSON
+    // on cherche test_image_test.jpg dans le JSON
     ObjectMapper objectMapper = new ObjectMapper();
     List<Map<String, Object>> images = objectMapper.readValue(response, List.class);
 
-    // Filtrer l'image avec le nom "test_image_test.jpg"
+    // filtre avec name:test_image_test.jpg
     Optional<Map<String, Object>> imageToDeleteOpt = images.stream()
             .filter(image -> "test_image_test.jpg".equals(image.get("name")))
             .findFirst();
 
-    // Vérifier si l'image a été trouvée
+    // test si img existe
     if (imageToDeleteOpt.isPresent()) {
         Map<String, Object> imageToDelete = imageToDeleteOpt.get();
         Integer imageId = (Integer) imageToDelete.get("id");
 
-        // Supprimer l'image dans la base de données via l'API DELETE
+        // on supprim avec delete 
         this.mockMvc.perform(delete("/images/" + imageId))
                 .andDo(print())
                 .andExpect(status().isOk());
@@ -135,7 +136,7 @@ public void createImageShouldReturnSuccess() throws Exception {
         System.out.println("Image 'test_image_test.jpg' non trouvée dans la base de données.");
     }
 
-    // Si le fichier n'existe pas, on le crée et on l'envoie via une requête multipart
+    //code de base pour tester juste si on peut creer une image
     final ClassPathResource imgFile = new ClassPathResource("test.jpg");
     MockMultipartFile multipartFile = new MockMultipartFile(
             "file", "test_image_test.jpg", "image/jpeg", imgFile.getInputStream());
