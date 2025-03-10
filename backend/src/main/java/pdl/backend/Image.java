@@ -17,7 +17,7 @@ public class Image {
   public float[] histogram_2D;
   public float[] histogram_3D;
   public MediaType mediaType;
-  private static Long count = Long.valueOf(0);
+  // private static Long count = Long.valueOf(0);
 
   public Image(int id, String name, String format, String size, byte[] img) {
     this.id = id;
@@ -33,19 +33,35 @@ public class Image {
     }
   }
 
-  public long getId() { return id; }
+  public long getId() {
+    return id;
+  }
 
-  public String getName() { return name; }
+  public String getName() {
+    return name;
+  }
 
-  public String getFormat() { return format; }
+  public String getFormat() {
+    return format;
+  }
 
-  public String getSize() { return size; }
+  public String getSize() {
+    return size;
+  }
 
-  public byte[] getImage() { return image; }
+  public byte[] getImage() {
+    return image;
+  }
 
-  public MediaType getType() { return mediaType; }
+  public MediaType getType() {
+    return mediaType;
+  }
 
-  public float[] getHistogram2D() { return histogram_2D; }
+  public float[] getHistogram2D() {
+    return histogram_2D;
+  }
 
-  public float[] getHistogram3D() { return histogram_3D; }
+  public float[] getHistogram3D() {
+    return histogram_3D;
+  }
 }
