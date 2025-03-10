@@ -1,16 +1,13 @@
-
-
-
 <script setup lang="ts">
 //Fichier pour interagir avec les images -> select et delete
 import { ref, onMounted } from 'vue';
-import { getImages, getimgfordisplay,deleteImageFromServer } from '../http-api';
-import type { Image } from '../http-api';
+import { getImages, getimgfordisplay, deleteImageFromServer, getMetadataForImage } from '../http-api';
+import type { Image, Metadata } from '../http-api';
 
-
-const images = ref<Image[]>([]); //meme modif que ds imagegallertye
+const images = ref<Image[]>([]); // Meme modif que ds imagegallertye
 const selectedImage = ref<number | null>(null);
 const displayedImageUrl = ref('');
+const imageMetadata = ref<Metadata | null>(null); // Stocke les métadonnées de l'image
 
 async function loadImages() {
   try {
@@ -27,16 +24,15 @@ function selectFirstImage() {
   }
 }
 
-
 function displaySelectedImage() {
   if (selectedImage.value !== null) {
-    getimgfordisplay(selectedImage.value).then((blob) => { //passage de la requete axios dans httpapi
+    getimgfordisplay(selectedImage.value).then((blob) => { 
       const reader = new FileReader();
-      reader.readAsDataURL(blob); //blob = response.data recup de httpapi
+      reader.readAsDataURL(blob); //blob = response.data récupéré de httpapi
       reader.onload = function () {
         displayedImageUrl.value = reader.result as string;
       };
-    })
+    });
   }
 }
 
@@ -44,55 +40,125 @@ async function deleteSelectedImage() {
   if (selectedImage.value === null) return;
 
   try {
-    // demande a httpapi de delete 
     await deleteImageFromServer(selectedImage.value);
 
-    // pour del l'img dla liste
     const imageIndex = images.value.findIndex(image => image.id === selectedImage.value);
     if (imageIndex !== -1) {
-      // update tab img
       images.value = images.value.filter(image => image.id !== selectedImage.value);
-
     }
 
-    // reset de la select car on delete l'img selection
     if (images.value.length > 0 && selectedImage.value !== null) {
-      // on remet img [0] en selected
       selectedImage.value = images.value[0].id;
-      displaySelectedImage(); // swap new image
+      displaySelectedImage();
     } else {
-      // si plus d'img
       selectedImage.value = null;
       displayedImageUrl.value = '';
     }
 
-    location.reload(); // reload la page quand bouton pressed et que delete est succes
+    location.reload();
   } catch (error) {
     console.error('Erreur lors de la suppression de l\'image:', error);
   }
 }
 
+async function showImageMetadata() {
+  if (selectedImage.value !== null) {
+    toggleshowmeta();
+    try {
+      imageMetadata.value = await getMetadataForImage(selectedImage.value); // Appel à l'API pour récupérer les métadonnées
+    } catch (error) {
+      console.error('Erreur lors de la récupération des métadonnées:', error);
+    }
+  }
+}
 
 onMounted(() => {
   loadImages().then(selectFirstImage);
 });
-</script>
 
-<style scoped>
-.css {
-  background-color: aqua;
-  /*mega css de fou*/
+const sameimagesbool = ref(false);
+const showmetabool = ref(false);
+function togglesameimages() {
+  sameimagesbool.value = !sameimagesbool.value;
 }
-</style>
+function toggleshowmeta(){
+  showmetabool.value = !showmetabool.value;
+}
 
+const numberOfImages = ref(''); //a modif apres avec entrer de l'utilisateur
+const descriptor = ref('');
+function submitMetadata() {
+  //pour traiter entrer useur
+  console.log(`Nombre d'images : ${numberOfImages.value}`);
+  console.log(`Déscripteur : ${descriptor.value}`);
+}
+
+</script>
 
 <template>
   <div class="css">
     <select v-model="selectedImage" @change="displaySelectedImage" style="width: 200px;">
       <option v-for="image in images" :key="image.id" :value="image.id">{{ image.name }}</option>
     </select>
-    <img v-if="displayedImageUrl" :src="displayedImageUrl" alt="Image prise">
+    <img v-if="displayedImageUrl" :src="displayedImageUrl" alt="Image sélectionnée">
 
-    <button @click="deleteSelectedImage">Supprimer l'image</button>
+    <button @click="deleteSelectedImage">Supprimeer l'image</button>
+    
+    <button @click="togglesameimages">Voir les images similaires</button>
+    
+    <div v-if="sameimagesbool" class="metadata">
+      <h3>Images Similaires</h3>
+  
+      <input v-model="numberOfImages" type="number" placeholder="Nombre d'images">
+      <input v-model="descriptor" type="text" placeholder="Déscripteur">
+
+      <span class="percentage-text">Pourcentage de compatibilitée :</span>
+      <span id="percentage-display" class="percentage-value"></span>
+  
+        <button @click="submitMetadata">Soumettre</button>
+    </div>
+    <button @click="showImageMetadata">Afficher les métadonnées</button>
+    <div v-if="showmetabool">
+      <h3> Histo 2d                    Histo 3d</h3>
+    </div>
+
   </div>
 </template>
+
+
+<style scoped>
+.css {
+  background-color: aqua;
+  /*mega css de fou*/
+}
+.metadata {
+  margin-top: 20px;
+}
+
+input[type="number"] {
+  width: 100%;
+  padding: 5px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+input[type="text"], input[type="number"] {
+  width: 100%;
+  padding: 5px;
+  margin-bottom: 10px;
+}
+
+.percentage-text {
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.percentage-value {
+  font-size: 24px;
+  color: #333;
+}
+
+</style>

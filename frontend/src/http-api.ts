@@ -11,6 +11,10 @@ export interface Data {
     file: string;
 }
 
+export interface Metadata {
+    file: string;
+}
+
 // Fonction pour récupérer toutes les images
 export async function getImages(): Promise<Image[]> { //promise image car async function
     try {
@@ -43,6 +47,16 @@ export async function deleteImageFromServer(imageId: number) {
         } else {
             console.error('erreur inconnu', error);
         }
+        throw error;
+    }
+}
+
+export async function getMetadataForImage(imageId: number): Promise<Metadata> {
+    try {
+        const response = await axios.get(`/images/${imageId}/metadata`);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération des métadonnées:', error);
         throw error;
     }
 }
