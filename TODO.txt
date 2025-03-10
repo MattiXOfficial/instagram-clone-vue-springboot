@@ -1,3 +1,0 @@
-- Dans HistogramManager:
-  + faire le get de la liste des images similaires
-  + 

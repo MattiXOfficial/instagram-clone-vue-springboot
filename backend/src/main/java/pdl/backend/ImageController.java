@@ -158,7 +158,7 @@ public class ImageController {
         nodes.add(node);
       }
 
-      return ResponseEntity.ok(nodes); // Retourner la réponse avec les images similaires
+      return ResponseEntity.ok(nodes);
   }
 
   // affichage la liste des images avec mapper et des nodes

@@ -154,22 +154,4 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   public JdbcTemplate getConn() {
     return jdbcTemplate;
   }
-
-  class ImageDistance {
-    int imageId;
-    double distance;
-  
-    ImageDistance(int imageId, double distance) {
-      this.imageId = imageId;
-      this.distance = distance;
-    }
-  
-    public int getImageId() {
-      return imageId;
-    }
-  
-    public double getDistance() {
-      return distance;
-    }
-  }
 }
