@@ -6,8 +6,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 import javax.imageio.ImageIO;
 
@@ -118,35 +118,47 @@ public class ImageController {
         .body("Image ajoutée avec succès.");
   }
 
-  // besoin 9
-  @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
-  public ResponseEntity<ArrayNode> getSimilarImage(@PathVariable("id") int id,
-      @RequestParam("number") int N,
-      @RequestParam("descriptor") String descriptor) {
-    final ArrayNode nodes = mapper.createArrayNode();
-    try {
+    // besoin 9
+    @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
+    @ResponseBody
+    public ResponseEntity<?> getSimilarImages(
+            @PathVariable("id") int id,
+            @RequestParam("number") int number,
+            @RequestParam("descriptor") String descriptor) throws IOException {
+
+
+      if (!descriptor.equals("histogram_3d") && !descriptor.equals("histogram_2d") && !descriptor.equals("combined")) {
+        ObjectNode errorNode = mapper.createObjectNode();
+        errorNode.put("error", "Bad descriptor. Must be 'histoRGB' or 'histoTeinteSaturation' or 'combined'.");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorNode);
+      }
+      Image queryImage = imageDao.retrieve(id).get();
+      if (queryImage == null) {
+          ObjectNode errorNode = mapper.createObjectNode();
+          errorNode.put("error", "Image not found");
+          return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorNode);
+      }
+
+      final ArrayNode nodes = mapper.createArrayNode();
+
       // Récupérer les images similaires
-      List<Integer> similarImages = imageDao.findSimilarImages(id, descriptor, N);
+      List<Map<String, Object>> similarImages = HistogramManager.getNeighborsFromTarget(imageDao, id, descriptor, number);
 
       // Ajouter les informations des images similaires à la réponse
-      for (Integer imageID : similarImages) {
-        Image image = imageDao.retrieve(imageID).get();
+      for (Map<String, Object> images : similarImages) {
+
+        int image = (int) images.get("id");
+        Image img = imageDao.retrieve(image).get();
 
         ObjectNode node = mapper.createObjectNode();
-        node.put("name", image.getName());
-        node.put("id", image.getId());
-        node.put("size", image.getSize());
-        node.put("format", image.getFormat());
+        node.put("name", img.getName());
+        node.put("id", img.getId());
+        node.put("size", img.getSize());
+        node.put("format", img.getFormat());
         nodes.add(node);
       }
 
       return ResponseEntity.ok(nodes); // Retourner la réponse avec les images similaires
-    } catch (SQLException e) {
-      e.printStackTrace();
-      // En cas d'erreur, on retourne un statut HTTP 500 avec un message d'erreur
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-          .body(null);
-    }
   }
 
   // affichage la liste des images avec mapper et des nodes
