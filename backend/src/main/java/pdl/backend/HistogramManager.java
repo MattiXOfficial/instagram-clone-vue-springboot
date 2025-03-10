@@ -89,7 +89,9 @@ public class HistogramManager {
     
     if (descriptorType.equalsIgnoreCase("histogram_2d")) {  
       target = computeHistogram2D(image);
-    } else {
+    } else if (descriptorType.equalsIgnoreCase("histogram_3d")) {
+      target = computeHistogram3D(image);
+    } else { // combined
       target = computeHistogram3D(image);
     }
 
