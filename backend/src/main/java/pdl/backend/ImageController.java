@@ -118,7 +118,7 @@ public class ImageController {
 
   // affichage la liste des images avec mapper et des nodes
   @RequestMapping(value = "/images", method = RequestMethod.GET,
-                  produces = "application/json")
+                  produces = "application/json") 
   @ResponseBody
   public ArrayNode
   getImageList() {
