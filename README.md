@@ -57,16 +57,16 @@ mvn --projects backend spring-boot:run
 L'application est accessible via **http://localhost:8181** par défaut.
 
 ## Cahier des besoins
-✅ Besoin 1, 2, 3, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18
+✅ Besoin 1, 2, 3, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17, 18  
 ⚠️ Besoin 4 : 
     partie frontend fonctionnel
-    mais la partie backend pour trouver les images similaires ne fonctionne pas. Mais les histogrammes sont genérés et stockés dans la BDD pour chaque images.
+    mais la partie backend pour trouver les images similaires ne fonctionne pas. Mais les histogrammes sont genérés et stockés dans la BDD pour chaque images.  
 ⚠️ Besoin 9:
     la partie frontend est implémeté
-    mais la partie backend n'est pas operationnel, nous n'avons pas encore eu le temps d'implanté la partie pour accepter les paramètres dans l'url de type **/similar?number=N&descriptor=DESCR** 
+    mais la partie backend n'est pas operationnel, nous n'avons pas encore eu le temps d'implanté la partie pour accepter les paramètres dans l'url de type **/similar?number=N&descriptor=DESCR**   
 ⚠️ Besoin 11:
     Non implémenté
-    les images ne sont pas cliquables mais les métadonnées sont accessibles via **.../images**
+    les images ne sont pas cliquables mais les métadonnées sont accessibles via **.../images**  
 
 
 ## Tests & Compatibilité
