@@ -116,6 +116,30 @@ public class ImageController {
         .body("Image ajoutée avec succès.");
   }
 
+
+  // besoin 9
+  @RequestMapping(value = "/images/id/similar?number=N&descriptor=DESCR", method = RequestMethod.GET,
+                  produces = "application/json")
+  public ArrayNode getSimilarImage(@PathVariable("id") int id, @PathVariable("N") int N, @PathVariable("DESCR") String descriptor) throws IOException {
+
+    final ArrayNode nodes = mapper.createArrayNode();
+
+    List<Integer> similarImages = imageDao.findSimilarImages(id, descriptor, N);
+
+    for (Integer imagesID : similarImages) {
+      Image image = imageDao.retrieve(imagesID).get();
+
+      ObjectNode node = mapper.createObjectNode();
+      node.put("name", image.getName());
+      node.put("id", image.getId());
+      node.put("size", image.getSize());
+      node.put("format", image.getFormat());
+      nodes.add(node);
+    }
+
+    return nodes;
+  }
+
   // affichage la liste des images avec mapper et des nodes
   @RequestMapping(value = "/images", method = RequestMethod.GET,
                   produces = "application/json")
