@@ -24,9 +24,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   @Autowired
   private JdbcTemplate jdbcTemplate;
 
-  public ImageDao() {
-  }
+  public ImageDao() { }
 
+  // Convert file to byte array for the database.
   public byte[] readFileToByteArray(File file) throws IOException {
     byte[] bytesArray = new byte[(int) file.length()];
     try (InputStream inputStream = new FileInputStream(file)) {
@@ -37,22 +37,22 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 
   @Override
   public void afterPropertiesSet() throws Exception {
-    // Drop table
+    // Drop tables
     jdbcTemplate.execute("DROP TABLE IF EXISTS image_descriptors");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
 
-    // Create table
+    // Create tables
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS images (id bigserial PRIMARY KEY, name character varying(255), img bytea NOT NULL, size character varying(255), format character varying(255))");
 
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
 
-    // récupérer le dossier images
+    // get the "images" folder.
     File folder_images = new File("../images");
     if (folder_images.isDirectory()) {
       for (final File fileEntry : folder_images.listFiles()) {
-        // ajout des fichiers dans la bdd
+        // adding files from our folder to the database.
         if (fileEntry.getName().contains("jpg") ||
             fileEntry.getName().contains("png")) {
 
@@ -63,12 +63,10 @@ public class ImageDao implements Dao<Image>, InitializingBean {
           Image newImg = new Image(0, name, name.substring(name.length() - 3),
               width + "x" + height, readFileToByteArray(fileEntry));
 
-          // Sauvegarde en base de données
           create(newImg);
 
         } else {
-          System.err.println(fileEntry.getName() +
-              ": Fichier n'est pas au bon format.");
+          System.err.println(fileEntry.getName() + ": Fichier n'est pas au bon format.");
         }
       }
     } else {
@@ -76,6 +74,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     }
   }
 
+  /*
+   * get an Image object from a given id.
+   */
   @SuppressWarnings("deprecation")
   @Override
   public Optional<Image> retrieve(final int id) {
@@ -93,6 +94,10 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     }
   }
 
+  /*
+   * get all the images from the database.
+   */
+
   @Override
   public List<Image> retrieveAll() {
     String query = "SELECT id, name, format, size, img FROM images";
@@ -102,6 +107,10 @@ public class ImageDao implements Dao<Image>, InitializingBean {
             rs.getString("format"), rs.getString("size"),
             rs.getBytes("img")));
   }
+
+  /*
+   * get the image id with a given name.
+   */
 
   @SuppressWarnings("deprecation")
   private int getImageIdByName(String imageName) {
@@ -113,6 +122,10 @@ public class ImageDao implements Dao<Image>, InitializingBean {
       return -1; // Retourne -1 si l'image n'est pas trouvée
     }
   }
+
+  /*
+   * Insert the image into the database. And insert histograms into the second table.
+   */
 
   @Override
   public void create(final Image img) {

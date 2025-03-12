@@ -155,6 +155,7 @@ public class ImageController {
         node.put("id", img.getId());
         node.put("size", img.getSize());
         node.put("format", img.getFormat());
+        node.put("score", String.valueOf(images.get("score")));
         nodes.add(node);
       }
 

@@ -5,7 +5,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,10 +16,6 @@ import javax.imageio.ImageIO;
 import com.pgvector.PGvector;
 
 public class HistogramManager {
-
-    /**
-   * Histogram 2d / 3d computing
-   */
 
   // Histogramme 2D (Teinte/Saturation) avec 256 bins
   public static float[] computeHistogram2D(BufferedImage image) {
@@ -97,8 +95,30 @@ public class HistogramManager {
 
     Object[] neighborParam = new Object[] { new PGvector(target) };
 
-    List<Map<String, Object>> rows = imageDao.getConn().queryForList("SELECT * FROM image_descriptors ORDER BY " + descriptorType + " <-> ? LIMIT " + N, neighborParam);
+    /*List<Map<String, Object>> rows = imageDao.getConn().queryForList("SELECT * FROM image_descriptors ORDER BY " + descriptorType + " <-> ? AS distance LIMIT " + N, neighborParam);*/
+    List<Map<String, Object>> rows = imageDao.getConn().queryForList(
+        "SELECT image_id, " + descriptorType + " <-> ? AS distance FROM image_descriptors ORDER BY distance LIMIT " + N, 
+        neighborParam
+    );
 
-    return rows;
+    // score de similarité
+    List<Map<String, Object>> results = new ArrayList<>();
+    
+    for (Map<String, Object> row : rows) {
+        Map<String, Object> result = new HashMap<>();
+        int neighborId = (int) row.get("image_id");
+        double distance = (double) row.get("distance");
+
+        // between [0, 1]
+        double score = 1.0 / (1.0 + distance);
+        // convert to percent
+        int percent = (int) (score * 100);
+        
+        result.put("id", neighborId);
+        result.put("score", percent);
+        results.add(result);
+    }
+
+    return results;
   }
 }
