@@ -112,7 +112,7 @@ function submitMetadata() {
     <select v-model="selectedImage" @change="displaySelectedImage" style="width: 200px;">
       <option v-for="image in images" :key="image.id" :value="image.id">{{ image.name }}</option>
     </select>
-    <img v-if="displayedImageUrl" :src="displayedImageUrl" alt="Image sélectionnée">
+    <img v-if="displayedImageUrl" :src="displayedImageUrl" alt="Image sélectionnée" height="50%" width="50%">
 
     <button @click="deleteSelectedImage">Supprimer l'image</button>
     <button @click="downloadSelectedImage" v-if="displayedImageUrl">Télécharger l'image</button>
