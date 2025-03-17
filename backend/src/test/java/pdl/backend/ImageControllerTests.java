@@ -1,29 +1,5 @@
 package pdl.backend;
 
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
-import org.mockito.internal.matchers.Null;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties.Io;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,6 +7,27 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -56,6 +53,20 @@ public class ImageControllerTests {
 
   @Test
   @Order(2)
+  public void getImageSimilarListShouldReturnSuccess() throws Exception {
+    this.mockMvc.perform(get("/images/4/similar?number=3&descriptor=histogram_3d"))
+        .andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+
+    this.mockMvc.perform(get("/images/4/similar?number=5&descriptor=histogram_2d"))
+        .andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+  } 
+
+  @Test
+  @Order(3)
   public void getImageShouldReturnNotFound() throws Exception {
     this.mockMvc.perform(get("/images/100000000"))
         .andDo(print())
@@ -63,13 +74,13 @@ public class ImageControllerTests {
   }
 
   @Test
-  @Order(3)
+  @Order(4)
   public void getImageShouldReturnSuccess() throws Exception {
     this.mockMvc.perform(get("/images/1")).andExpect(status().isOk());
   }
 
   @Test
-  @Order(4)
+  @Order(5)
   public void deleteImagesShouldReturnMethodNotAllowed() throws Exception {
     this.mockMvc.perform(delete("/images"))
         .andDo(print())
@@ -77,7 +88,7 @@ public class ImageControllerTests {
   }
 
   @Test
-  @Order(5)
+  @Order(6)
   public void deleteImageShouldReturnNotFound() throws Exception {
     this.mockMvc.perform(delete("/images/100"))
         .andDo(print())
@@ -85,7 +96,7 @@ public class ImageControllerTests {
   }
 
   @Test
-  @Order(6)
+  @Order(7)
   public void deleteImageShouldReturnSuccess() throws Exception {
     this.mockMvc.perform(delete("/images/1"))
         .andDo(print())
@@ -94,7 +105,7 @@ public class ImageControllerTests {
 
   
   @Test
-@Order(7)
+@Order(8)
 public void createImageShouldReturnSuccess() throws Exception {
   //code evite doublon et bug du test
 
@@ -147,9 +158,8 @@ public void createImageShouldReturnSuccess() throws Exception {
 }
 
   
-
   @Test
-  @Order(8)
+  @Order(9)
   public void createImageShouldReturnUnsupportedMediaType() throws Exception {
     MockMultipartFile multipartFile = new MockMultipartFile(
         "file", "test.jpg", "text/plain", "Test".getBytes());

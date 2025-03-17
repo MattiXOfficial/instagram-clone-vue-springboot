@@ -95,7 +95,6 @@ public class HistogramManager {
 
     Object[] neighborParam = new Object[] { new PGvector(target) };
 
-    /*List<Map<String, Object>> rows = imageDao.getConn().queryForList("SELECT * FROM image_descriptors ORDER BY " + descriptorType + " <-> ? AS distance LIMIT " + N, neighborParam);*/
     List<Map<String, Object>> rows = imageDao.getConn().queryForList(
         "SELECT image_id, " + descriptorType + " <-> ? AS distance FROM image_descriptors ORDER BY distance LIMIT " + N, 
         neighborParam
