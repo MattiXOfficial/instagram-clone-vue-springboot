@@ -72,6 +72,18 @@ async function showImageMetadata() {
   }
 }
 
+function downloadSelectedImage() {
+  if (!displayedImageUrl.value) return;
+
+  const link = document.createElement('a');
+  link.href = displayedImageUrl.value;
+  link.download = images.value.find(img => img.id === selectedImage.value)?.name || 'image.jpg';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+
 onMounted(() => {
   loadImages().then(selectFirstImage);
 });
@@ -102,8 +114,8 @@ function submitMetadata() {
     </select>
     <img v-if="displayedImageUrl" :src="displayedImageUrl" alt="Image sélectionnée">
 
-    <button @click="deleteSelectedImage">Supprimeer l'image</button>
-    
+    <button @click="deleteSelectedImage">Supprimer l'image</button>
+    <button @click="downloadSelectedImage" v-if="displayedImageUrl">Télécharger l'image</button>
     <button @click="togglesameimages">Voir les images similaires</button>
     
     <div v-if="sameimagesbool" class="metadata">
