@@ -90,11 +90,17 @@ onMounted(() => {
     <button @click="deleteSelectedImage">Supprimer l'image</button>
     <button @click="downloadSelectedImage" v-if="displayedImageUrl">Télécharger l'image</button>
     
-    <button @click="showImageMetadata">Afficher les métadonnées(peter atm)</button>
+    <button @click="showImageMetadata">Afficher les métadonnées</button>
+    
     <div v-if="imageMetadata">
-      <h3> Histo 2D | Histo 3D</h3>
+      <h3>Informations de l'image :</h3>
+      <p><strong>Nom :</strong> {{ imageMetadata.file }}</p>
+      <p><strong>Taille :</strong> {{ imageMetadata.size }}</p>
+      <p><strong>Format :</strong> {{ imageMetadata.format }}</p>
+      <p><strong>Id :</strong> {{ imageMetadata.id }}</p>
     </div>
     
     <Compatibility :selectedImage="selectedImage" />
   </div>
 </template>
+
