@@ -5,14 +5,16 @@ import { getSimilarImages } from '../http-api';
 const props = defineProps<{ selectedImage: number | null }>();
 
 const sameimagesbool = ref(false);
-const numberOfImages = ref(5); // Valeur par défaut
-const descriptor = ref('histogram_2D'); // Valeur par défaut
-const similarImages = ref<{ id: number; name: string; size: string; format: string; score: string }[]>([]);
+const numberOfImages = ref(5); // basevalue
+const descriptor = ref('histogram_2D'); // basevalue
+
+// type obliger pour avoir le bon type dans le reponse
+const similarImages = ref<{ name: string; id: number; size: string; format: string; score: string }[]>([]);
 const isLoading = ref(false);
 
 function togglesameimages() {
   sameimagesbool.value = !sameimagesbool.value;
-  similarImages.value = []; // Réinitialiser la liste
+  similarImages.value = []; // clear la liste
 }
 
 async function fetchSimilarImages() {
@@ -20,7 +22,9 @@ async function fetchSimilarImages() {
 
   isLoading.value = true;
   try {
-    similarImages.value = await getSimilarImages(props.selectedImage, numberOfImages.value, descriptor.value);
+    // Assurer que les données récupérées correspondent bien au type attendu
+    const images = await getSimilarImages(props.selectedImage, numberOfImages.value, descriptor.value);
+    similarImages.value = images as { name: string; id: number; size: string; format: string; score: string }[]; // cast sinon sa pete
   } catch (error) {
     console.error('Erreur lors de la récupération des images similaires:', error);
   } finally {
@@ -29,9 +33,10 @@ async function fetchSimilarImages() {
 }
 </script>
 
+
 <template>
   <div>
-    <button @click="togglesameimages">Voir les images similaires</button>
+    <button @click="togglesameimages">Voir les images similairesss</button>
 
     <div v-if="sameimagesbool" class="metadata">
       <h3>Images Similaires</h3>
@@ -58,3 +63,4 @@ async function fetchSimilarImages() {
     </div>
   </div>
 </template>
+

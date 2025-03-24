@@ -62,6 +62,7 @@ export async function getSimilarImages(imageId: number, number: number, descript
     }
 }
 
+
 export async function getMetadataForImage(imageId: number): Promise<Metadata> {
     try {
         const response = await axios.get(`/images/${imageId}/metadata`);
