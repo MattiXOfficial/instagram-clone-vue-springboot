@@ -71,9 +71,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-.container {
-  background-color: green;
-}
-</style>

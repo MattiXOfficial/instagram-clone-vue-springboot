@@ -50,6 +50,17 @@ export async function deleteImageFromServer(imageId: number) {
         throw error;
     }
 }
+export async function getSimilarImages(imageId: number, number: number, descriptor: string): Promise<Image[]> {
+    try {
+        const response = await axios.get(`/images/${imageId}/similar`, {
+            params: { number, descriptor }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération des images similaires:', error);
+        throw error;
+    }
+}
 
 export async function getMetadataForImage(imageId: number): Promise<Metadata> {
     try {
