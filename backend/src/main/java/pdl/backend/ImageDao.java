@@ -1,13 +1,11 @@
 package pdl.backend;
 
-import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,15 +17,18 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+
 @Repository
 public class ImageDao implements Dao<Image>, InitializingBean {
 
-  @Autowired private JdbcTemplate jdbcTemplate;
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
 
-  public ImageDao() {}
+  public ImageDao() { }
 
+  // Convert file to byte array for the database.
   public byte[] readFileToByteArray(File file) throws IOException {
-    byte[] bytesArray = new byte[(int)file.length()];
+    byte[] bytesArray = new byte[(int) file.length()];
     try (InputStream inputStream = new FileInputStream(file)) {
       inputStream.read(bytesArray);
     }
@@ -36,21 +37,22 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 
   @Override
   public void afterPropertiesSet() throws Exception {
-    // Drop table
+    // Drop tables
     jdbcTemplate.execute("DROP TABLE IF EXISTS image_descriptors");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
 
-    // Create table
+    // Create tables
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS images (id bigserial PRIMARY KEY, name character varying(255), img bytea NOT NULL, size character varying(255), format character varying(255))");
 
-    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
-    
-        // récupérer le dossier images
+    this.jdbcTemplate.execute(
+        "CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
+
+    // get the "images" folder.
     File folder_images = new File("../images");
     if (folder_images.isDirectory()) {
       for (final File fileEntry : folder_images.listFiles()) {
-        // ajout des fichiers dans la bdd
+        // adding files from our folder to the database.
         if (fileEntry.getName().contains("jpg") ||
             fileEntry.getName().contains("png")) {
 
@@ -58,16 +60,13 @@ public class ImageDao implements Dao<Image>, InitializingBean {
           BufferedImage bimg = ImageIO.read(fileEntry.getAbsoluteFile());
           int width = bimg.getWidth();
           int height = bimg.getHeight();
-          Image newImg =
-              new Image(0, name, name.substring(name.length() - 3),
-                        width + "x" + height, readFileToByteArray(fileEntry));
+          Image newImg = new Image(0, name, name.substring(name.length() - 3),
+              width + "x" + height, readFileToByteArray(fileEntry));
 
-          // Sauvegarde en base de données
           create(newImg);
 
         } else {
-          System.err.println(fileEntry.getName() +
-                             ": Fichier n'est pas au bon format.");
+          System.err.println(fileEntry.getName() + ": Fichier n'est pas au bon format.");
         }
       }
     } else {
@@ -75,6 +74,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     }
   }
 
+  /*
+   * get an Image object from a given id.
+   */
   @SuppressWarnings("deprecation")
   @Override
   public Optional<Image> retrieve(final int id) {
@@ -82,10 +84,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 
     try {
       Image img = jdbcTemplate.queryForObject(
-          query, new Object[] {id},
-          (rs, rowNum)
-              -> new Image(id, rs.getString("name"), rs.getString("format"),
-                           rs.getString("size"), rs.getBytes("img")));
+          query, new Object[] { id },
+          (rs, rowNum) -> new Image(id, rs.getString("name"), rs.getString("format"),
+              rs.getString("size"), rs.getBytes("img")));
 
       return Optional.of(img);
     } catch (EmptyResultDataAccessException e) {
@@ -93,104 +94,55 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     }
   }
 
+  /*
+   * get all the images from the database.
+   */
+
   @Override
   public List<Image> retrieveAll() {
     String query = "SELECT id, name, format, size, img FROM images";
     return jdbcTemplate.query(
         query,
-        (rs, rowNum)
-            -> new Image(rs.getInt("id"), rs.getString("name"),
-                         rs.getString("format"), rs.getString("size"),
-                         rs.getBytes("img")));
+        (rs, rowNum) -> new Image(rs.getInt("id"), rs.getString("name"),
+            rs.getString("format"), rs.getString("size"),
+            rs.getBytes("img")));
   }
 
-  /**
-   * Histogram 2d / 3d computing
+  /*
+   * get the image id with a given name.
    */
-
-  // Histogramme 2D (Teinte/Saturation) avec 256 bins
-  public static float[] computeHistogram2D(BufferedImage image) {
-      float[] histogram = new float[256];
-      Arrays.fill(histogram, 0);
-
-      int width = image.getWidth();
-      int height = image.getHeight();
-
-      for (int x = 0; x < width; x++) {
-          for (int y = 0; y < height; y++) {
-              Color color = new Color(image.getRGB(x, y));
-              float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
-              int bin = (int) (hsb[0] * 255); // Teinte en 256 bins
-              histogram[bin]++;
-          }
-      }
-
-      // Normalisation
-      for (int i = 0; i < histogram.length; i++) {
-          histogram[i] /= (width * height);
-      }
-
-      return histogram;
-  }
-
-  // Histogramme 3D (RGB) avec 256 bins x 3
-  public static float[] computeHistogram3D(BufferedImage image) {
-      float[] histogram = new float[768];
-      Arrays.fill(histogram, 0);
-
-      int width = image.getWidth();
-      int height = image.getHeight();
-
-      for (int x = 0; x < width; x++) {
-          for (int y = 0; y < height; y++) {
-              Color color = new Color(image.getRGB(x, y));
-              int r = color.getRed();
-              int g = 256 + color.getGreen();
-              int b = 512 + color.getBlue();
-
-              histogram[r]++;
-              histogram[g]++;
-              histogram[b]++;
-          }
-      }
-
-      // Normalisation
-      for (int i = 0; i < histogram.length; i++) {
-          histogram[i] /= (width * height);
-      }
-
-      return histogram;
-  }
 
   @SuppressWarnings("deprecation")
   private int getImageIdByName(String imageName) {
     String query = "SELECT id FROM images WHERE name = ?";
-    
+
     try {
-        return jdbcTemplate.queryForObject(query, new Object[]{imageName}, Integer.class);
+      return jdbcTemplate.queryForObject(query, new Object[] { imageName }, Integer.class);
     } catch (EmptyResultDataAccessException e) {
-        return -1; // Retourne -1 si l'image n'est pas trouvée
+      return -1; // Retourne -1 si l'image n'est pas trouvée
     }
   }
 
+  /*
+   * Insert the image into the database. And insert histograms into the second table.
+   */
+
   @Override
-  public void create(final Image img) {  
+  public void create(final Image img) {
 
-    String insertQuery =
-      "INSERT INTO images (name, img, size, format) VALUES (?, ?, ?, ?)";
+    String insertQuery = "INSERT INTO images (name, img, size, format) VALUES (?, ?, ?, ?)";
 
-    String insertDescriptorQuery = "INSERT INTO image_descriptors (image_id, histogram_2D, histogram_3D) VALUES (?, ?, ?)";
+    String insertDescriptorQuery = "INSERT INTO image_descriptors (image_id, histogram_2d, histogram_3d) VALUES (?, ?, ?)";
 
     jdbcTemplate.update(insertQuery, img.getName(), img.getImage(), img.getSize(), img.getFormat());
 
-
     // Conversion image en byte -> bufferedImage
     ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(img.getImage());
-    
+
     try {
       BufferedImage image = ImageIO.read(byteArrayInputStream);
-      float[] histo2d = computeHistogram2D(image);
-      float[] histo3d = computeHistogram3D(image);
+      float[] histo2d = HistogramManager.computeHistogram2D(image);
+      float[] histo3d = HistogramManager.computeHistogram3D(image);
       img.histogram_2D = histo2d;
       img.histogram_3D = histo3d;
       jdbcTemplate.update(insertDescriptorQuery, getImageIdByName(img.getName()), histo2d, histo3d);
@@ -210,5 +162,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   @Override
   public void update(Image t, String[] params) {
     throw new UnsupportedOperationException("Unimplemented method 'update'");
+  }
+
+  public JdbcTemplate getConn() {
+    return jdbcTemplate;
   }
 }

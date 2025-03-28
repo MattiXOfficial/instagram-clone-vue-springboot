@@ -12,8 +12,13 @@ export interface Data {
 }
 
 export interface Metadata {
-    file: string;
+
+    file: string;   // Nom du fichier
+    id: string;       // id img
+    size: string;   // Taille de l'image (par exemple : "1200x675")
+    format: string; // Format de l'image (par exemple : "jpg")
 }
+
 
 // Fonction pour récupérer toutes les images
 export async function getImages(): Promise<Image[]> { //promise image car async function
@@ -50,11 +55,34 @@ export async function deleteImageFromServer(imageId: number) {
         throw error;
     }
 }
-
-export async function getMetadataForImage(imageId: number): Promise<Metadata> {
+export async function getSimilarImages(imageId: number, number: number, descriptor: string): Promise<Image[]> {
     try {
-        const response = await axios.get(`/images/${imageId}/metadata`);
+        const response = await axios.get(`/images/${imageId}/similar`, {
+            params: { number, descriptor }
+        });
         return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération des images similaires:', error);
+        throw error;
+    }
+}
+
+
+export async function getMetadataForImage(imageId: number): Promise<Metadata | null> {
+    try {
+        const response = await axios.get('/images');  // Récupérer toutes les images
+        const image = response.data.find((img: { id: number }) => img.id === imageId);  // Filtrer l'image par ID
+
+        if (image) {
+            return {
+                file: image.name,
+                id: image.id,
+                size: image.size,
+                format: image.format,
+            };
+        } else {
+            return null;
+        }
     } catch (error) {
         console.error('Erreur lors de la récupération des métadonnées:', error);
         throw error;

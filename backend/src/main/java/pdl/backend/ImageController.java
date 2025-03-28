@@ -7,6 +7,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 
 import javax.imageio.ImageIO;
 
@@ -31,14 +32,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 @RestController
 public class ImageController {
 
-  @Autowired private ObjectMapper mapper;
+  @Autowired
+  private ObjectMapper mapper;
 
   private final ImageDao imageDao;
 
-  public ImageController(ImageDao imageDao) { this.imageDao = imageDao; }
+  public ImageController(ImageDao imageDao) {
+    this.imageDao = imageDao;
+  }
 
   public byte[] readFileToByteArray(File file) throws IOException {
-    byte[] bytesArray = new byte[(int)file.length()];
+    byte[] bytesArray = new byte[(int) file.length()];
     try (InputStream inputStream = new FileInputStream(file)) {
       inputStream.read(bytesArray);
     }
@@ -47,10 +51,8 @@ public class ImageController {
 
   // affichage de l'image avec imagedao en fonction de son id dasn img dao et
   // non pas avec le nom de l'image
-  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET,
-                  produces = MediaType.IMAGE_JPEG_VALUE)
-  public ResponseEntity<?>
-  getImage(@PathVariable("id") int id) throws IOException {
+  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage(@PathVariable("id") int id) throws IOException {
 
     if (imageDao.retrieve(id).isPresent()) {
       Image image = imageDao.retrieve(id).get();
@@ -86,7 +88,7 @@ public class ImageController {
   // "http://localhost:4000/images"
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file,
-                                    RedirectAttributes redirectAttributes)
+      RedirectAttributes redirectAttributes)
       throws IOException {
     if (!file.getContentType().equals(MimeTypeUtils.IMAGE_JPEG_VALUE) &&
         !file.getContentType().equals(MimeTypeUtils.IMAGE_PNG_VALUE)) {
@@ -100,7 +102,7 @@ public class ImageController {
     int width = bimg.getWidth();
     int height = bimg.getHeight();
     Image newImg = new Image(0, name, name.substring(name.length() - 3),
-                             width + "x" + height, file.getBytes());
+        width + "x" + height, file.getBytes());
 
     // Sauvegarde en base de données
     imageDao.create(newImg);
@@ -116,12 +118,54 @@ public class ImageController {
         .body("Image ajoutée avec succès.");
   }
 
+    // besoin 9
+    @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
+    @ResponseBody
+    public ResponseEntity<?> getSimilarImages(
+            @PathVariable("id") int id,
+            @RequestParam("number") int number,
+            @RequestParam("descriptor") String descriptor) throws IOException {
+
+
+      if (!descriptor.equals("histogram_3d") && !descriptor.equals("histogram_2d") && !descriptor.equals("combined")) {
+        ObjectNode errorNode = mapper.createObjectNode();
+        errorNode.put("error", "Bad descriptor. Must be 'histoRGB' or 'histoTeinteSaturation' or 'combined'.");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorNode);
+      }
+      Image queryImage = imageDao.retrieve(id).get();
+      if (queryImage == null) {
+          ObjectNode errorNode = mapper.createObjectNode();
+          errorNode.put("error", "Image not found");
+          return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorNode);
+      }
+
+      final ArrayNode nodes = mapper.createArrayNode();
+
+      // Récupérer les images similaires
+      List<Map<String, Object>> similarImages = HistogramManager.getNeighborsFromTarget(imageDao, id, descriptor, number);
+
+      // Ajouter les informations des images similaires à la réponse
+      for (Map<String, Object> images : similarImages) {
+
+        int image = (int) images.get("id");
+        Image img = imageDao.retrieve(image).get();
+
+        ObjectNode node = mapper.createObjectNode();
+        node.put("name", img.getName());
+        node.put("id", img.getId());
+        node.put("size", img.getSize());
+        node.put("format", img.getFormat());
+        node.put("score", String.valueOf(images.get("score")));
+        nodes.add(node);
+      }
+
+      return ResponseEntity.ok(nodes);
+  }
+
   // affichage la liste des images avec mapper et des nodes
-  @RequestMapping(value = "/images", method = RequestMethod.GET,
-                  produces = "application/json") 
+  @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
-  public ArrayNode
-  getImageList() {
+  public ArrayNode getImageList() {
     ArrayNode nodes = mapper.createArrayNode();
     List<Image> allImages = imageDao.retrieveAll();
     for (Image image : allImages) {
