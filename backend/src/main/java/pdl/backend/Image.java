@@ -10,6 +10,7 @@ public class Image {
    */
 
   public long id;
+  public int likes;
   public String name;
   public String format;
   public String size;
@@ -25,12 +26,25 @@ public class Image {
     this.format = format;
     this.size = size;
     this.image = img;
+    this.likes = 0;
 
     if (format.equals("jpg") || format.equals("jpeg")) {
       mediaType = MediaType.IMAGE_JPEG;
     } else {
       mediaType = MediaType.IMAGE_PNG;
     }
+  }
+
+  public int getLikes() {
+    return likes;
+  }
+
+  public void addLike() {
+    this.likes++;
+  }
+
+  public void removeLike() {
+    this.likes--;
   }
 
   public long getId() {

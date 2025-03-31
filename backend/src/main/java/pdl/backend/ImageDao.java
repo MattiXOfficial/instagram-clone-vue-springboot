@@ -39,6 +39,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   public void afterPropertiesSet() throws Exception {
     // Drop tables
     jdbcTemplate.execute("DROP TABLE IF EXISTS image_descriptors");
+    jdbcTemplate.execute("DROP TABLE IF EXISTS images_reactions");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
 
     // Create tables
@@ -47,6 +48,8 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
+
+    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS images_reactions (id INT REFERENCES images(id) ON DELETE CASCADE, likes_count INT);");
 
     // get the "images" folder.
     File folder_images = new File("../images");
@@ -71,6 +74,36 @@ public class ImageDao implements Dao<Image>, InitializingBean {
       }
     } else {
       System.err.println("Le dossier images n'existe pas.");
+    }
+  }
+
+  /*
+   * Add like to a post.
+   */
+  public void addLike(int id) {
+    String insertQuery = "UPDATE images_reactions SET likes_count = likes_count + 1 WHERE id = ?";
+    jdbcTemplate.update(insertQuery, id);
+  }
+
+  /*
+  * Remove like from a post. 
+  */
+  public void removeLike(int id) {
+    String insertQuery = "UPDATE images_reactions SET likes_count = likes_count - 1 WHERE id = ?";
+    jdbcTemplate.update(insertQuery, id);
+  }
+
+  /*
+   * Get likes count of a post.
+   */
+  @SuppressWarnings("deprecation")
+  public int getLikes(int id) {
+    String query = "SELECT likes_count FROM images_reactions WHERE id = ?";
+
+    try {
+      return jdbcTemplate.queryForObject(query, new Object[] { id }, Integer.class);
+    } catch (EmptyResultDataAccessException e) {
+      return -1; // Retourne -1 si l'image n'est pas trouvée
     }
   }
 
@@ -139,21 +172,29 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     // Conversion image en byte -> bufferedImage
     ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(img.getImage());
 
+    int image_id = getImageIdByName(img.getName());
+
     try {
       BufferedImage image = ImageIO.read(byteArrayInputStream);
       float[] histo2d = HistogramManager.computeHistogram2D(image);
       float[] histo3d = HistogramManager.computeHistogram3D(image);
       img.histogram_2D = histo2d;
       img.histogram_3D = histo3d;
-      jdbcTemplate.update(insertDescriptorQuery, getImageIdByName(img.getName()), histo2d, histo3d);
+      jdbcTemplate.update(insertDescriptorQuery, image_id, histo2d, histo3d);
     } catch (IOException e) {
       System.out.println("Erreur lors de l'ajout des histogrammes de l'image " + img.getName());
     }
+
+    // insert the image into the reactions table when it's created.
+    String reactions_query = "INSERT INTO images_reactions (id, likes_count) VALUES (?, 0)";
+    jdbcTemplate.update(reactions_query, image_id);
   }
 
   @Override
   public void delete(final Image img) {
     jdbcTemplate.update("DELETE FROM images WHERE id = ?", img.getId());
+    jdbcTemplate.update("DELETE FROM images_reactions WHERE id = ?", img.getId());
+    jdbcTemplate.update("DELETE FROM image_descriptors WHERE id = ?", img.getId());
 
     File file = new File("./images/" + img.getName());
     file.delete();
