@@ -61,10 +61,11 @@ L'application est accessible via **http://localhost:8181** par défaut.
   <summary>Voir le cahier des Besoins ✅</summary>
     
 <details>
-    <summary> test</summary>
+    <summary> Besoin 1 </summary>
+    Initialiser un ensemble d’images présentes sur le serveur
 </details>
 
-**Besoin 1**
+
 Initialiser un ensemble d’images présentes sur le serveur
 
 **Besoin 2**
