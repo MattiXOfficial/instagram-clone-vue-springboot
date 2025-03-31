@@ -130,38 +130,34 @@ public class ImageController {
     ObjectNode node = mapper.createObjectNode();
     node.put("id", img.getId());
     node.put("name", img.getName());
-    node.put("likes_count", imageDao.getLikes(id));
+    node.put("likes_count", imageDao.getReactionsManager().getLikes(imageDao, id));
     nodes.add(node);
 
     return ResponseEntity.ok(nodes);
   }
 
   // add like (like & comments)
-  @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.GET, produces = "application/json")
+  @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.POST, produces = "application/json")
   @ResponseBody
   public ResponseEntity<?> addImageLike(@PathVariable("id") int id) throws IOException {
 
-    final ArrayNode nodes = mapper.createArrayNode();
-
     Image img = imageDao.retrieve(id).get();
     img.addLike();
-    imageDao.addLike(id);
+    imageDao.getReactionsManager().addLike(imageDao, id);
 
-    return ResponseEntity.ok(nodes);
+    return new ResponseEntity<>(HttpStatus.OK);
   }
 
   // remove like (like & comments)
-  @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.GET, produces = "application/json")
+  @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.POST, produces = "application/json")
   @ResponseBody
   public ResponseEntity<?> removeImageLike(@PathVariable("id") int id) throws IOException {
 
-    final ArrayNode nodes = mapper.createArrayNode();
-
     Image img = imageDao.retrieve(id).get();
     img.removeLike();
-    imageDao.removeLike(id);
+    imageDao.getReactionsManager().removeLike(imageDao, id);
 
-    return ResponseEntity.ok(nodes);
+    return new ResponseEntity<>(HttpStatus.OK);
   }
 
   // besoin 9

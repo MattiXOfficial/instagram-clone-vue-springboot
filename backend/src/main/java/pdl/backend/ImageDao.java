@@ -17,12 +17,15 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import pdl.ReactionsManager;
+
 
 @Repository
 public class ImageDao implements Dao<Image>, InitializingBean {
 
   @Autowired
   private JdbcTemplate jdbcTemplate;
+  private ReactionsManager reactionsManager;
 
   public ImageDao() { }
 
@@ -42,6 +45,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     jdbcTemplate.execute("DROP TABLE IF EXISTS images_reactions");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
 
+    // Create an instance of the reactions system for code clarity.
+    reactionsManager = new ReactionsManager();
+
     // Create tables
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS images (id bigserial PRIMARY KEY, name character varying(255), img bytea NOT NULL, size character varying(255), format character varying(255))");
@@ -49,7 +55,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
 
-    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS images_reactions (id INT REFERENCES images(id) ON DELETE CASCADE, likes_count INT);");
+    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS images_reactions (id INT REFERENCES images(id) ON DELETE CASCADE, likes_count INT, comments JSONB DEFAULT '[]');");
 
     // get the "images" folder.
     File folder_images = new File("../images");
@@ -77,35 +83,7 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     }
   }
 
-  /*
-   * Add like to a post.
-   */
-  public void addLike(int id) {
-    String insertQuery = "UPDATE images_reactions SET likes_count = likes_count + 1 WHERE id = ?";
-    jdbcTemplate.update(insertQuery, id);
-  }
-
-  /*
-  * Remove like from a post. 
-  */
-  public void removeLike(int id) {
-    String insertQuery = "UPDATE images_reactions SET likes_count = likes_count - 1 WHERE id = ?";
-    jdbcTemplate.update(insertQuery, id);
-  }
-
-  /*
-   * Get likes count of a post.
-   */
-  @SuppressWarnings("deprecation")
-  public int getLikes(int id) {
-    String query = "SELECT likes_count FROM images_reactions WHERE id = ?";
-
-    try {
-      return jdbcTemplate.queryForObject(query, new Object[] { id }, Integer.class);
-    } catch (EmptyResultDataAccessException e) {
-      return -1; // Retourne -1 si l'image n'est pas trouvée
-    }
-  }
+  
 
   /*
    * get an Image object from a given id.
@@ -207,5 +185,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 
   public JdbcTemplate getConn() {
     return jdbcTemplate;
+  }
+
+  public ReactionsManager getReactionsManager() {
+    return reactionsManager;
   }
 }
