@@ -4,8 +4,8 @@ import { getImages, getimgfordisplay, deleteImageFromServer, getMetadataForImage
 import type { Image, Metadata } from '../http-api';
 import Compatibility from './Compatibility.vue';
 import ImageGallery from './ImageGallery.vue';
-import ImageReactions from './ImageReactions.vue';
 
+const emit = defineEmits(['update-selected-image']); // 🔥 Ajout de l'emit
 
 const images = ref<Image[]>([]);
 const selectedImage = ref<number | null>(null);
@@ -22,6 +22,7 @@ async function loadImages() {
 
 function selectImage(imageId: number) {
   selectedImage.value = imageId;
+  emit('update-selected-image', imageId); // 🔥 Envoi de l'ID sélectionné à App.vue
   displaySelectedImage();
 }
 
@@ -50,13 +51,12 @@ async function deleteSelectedImage() {
     await deleteImageFromServer(selectedImage.value);
     images.value = images.value.filter(image => image.id !== selectedImage.value);
     if (images.value.length > 0) {
-      selectedImage.value = images.value[0].id;
-      displaySelectedImage();
+      selectImage(images.value[0].id);
     } else {
       selectedImage.value = null;
       displayedImageUrl.value = '';
+      emit('update-selected-image', null); // 🔥 Remet à zéro l'ID dans App.vue
     }
-    location.reload();
   } catch (error) {
     console.error('Erreur lors de la suppression de l\'image:', error);
   }
@@ -89,19 +89,18 @@ onMounted(() => {
 
 <template>
   <div class="select-and-delete-container">
-    <select v-model="selectedImage" @change="displaySelectedImage" class="image-selector">
+    <select v-model="selectedImage" @change="selectImage(selectedImage!)" class="image-selector">
       <option v-for="image in images" :key="image.id" :value="image.id">{{ image.name }}</option>
     </select>
     <div class="action-buttons">
-      <button @click="deleteSelectedImage" class="action-button delete-button">Supprimer l'image</button>
-      <button @click="downloadSelectedImage" v-if="displayedImageUrl" class="action-button download-button">Télécharger l'image</button>
-      <button @click="showImageMetadata" class="action-button metadata-button">Afficher les métadonnées</button>
+      <button @click="deleteSelectedImage" class="action-button delete-button">Supprimer</button>
+      <button @click="downloadSelectedImage" v-if="displayedImageUrl" class="action-button download-button">Télécharger</button>
+      <button @click="showImageMetadata" class="action-button metadata-button">Métadonnées</button>
       <Compatibility :selectedImage="selectedImage" />
     </div>
     <div class="main-image-container">
       <img v-if="displayedImageUrl" :src="displayedImageUrl" class="main-image">
     </div>
-  
     <div v-if="imageMetadata" class="metadata-display">
       <h3>Informations de l'image :</h3>
       <p><strong>Nom :</strong> {{ imageMetadata.file }}</p>
@@ -109,9 +108,6 @@ onMounted(() => {
       <p><strong>Format :</strong> {{ imageMetadata.format }}</p>
       <p><strong>Id :</strong> {{ imageMetadata.id }}</p>
     </div>
-    
-    <ImageReactions :selectedImageId="selectedImage" />
-    
     <ImageGallery 
       :images="images" 
       @image-selected="selectImage" 
@@ -119,7 +115,6 @@ onMounted(() => {
     />
   </div>
 </template>
-
 <style scoped>
 .select-and-delete-container {
   display: flex;
@@ -151,6 +146,11 @@ onMounted(() => {
   max-height: 500px;
   object-fit: contain;
   border-radius: 4px;
+}
+.compatibility-container {
+  display: flex;
+  justify-content: flex-start; /* Aligne à gauche */
+  width: 100%;
 }
 
 .action-buttons {

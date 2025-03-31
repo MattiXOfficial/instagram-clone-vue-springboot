@@ -1,13 +1,25 @@
 <script setup lang="ts">
-import SelectAndDelete from './components/SelectAndDelete.vue'
+import SelectAndDelete from './components/SelectAndDelete.vue';
 import UploadFile from './components/UploadFile.vue';
+import ImageReactions from './components/ImageReactions.vue';
+import { ref } from 'vue';
+import type { Image } from './http-api';
+
+const selectedImage = ref<number | null>(null);
+const images = ref<Image[]>([]);
+
+function updateSelectedImage(imageId: number | null) {
+  console.log("Nouvelle image sélectionnée:", imageId);
+  selectedImage.value = imageId;
+}
+
 </script>
 
 <template>
-  <SelectAndDelete/>
+  <SelectAndDelete @update-selected-image="updateSelectedImage" />
   <UploadFile />
+  <ImageReactions :images="images" :selectedImageId="selectedImage" />
 </template>
-
 <style>
 body {
   font-family: 'Arial', sans-serif;
@@ -21,7 +33,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 800px;
+  max-width: 8px;
   margin: 0 auto;
 }
 

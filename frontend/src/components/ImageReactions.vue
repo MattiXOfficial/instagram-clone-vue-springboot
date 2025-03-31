@@ -1,72 +1,236 @@
-<script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
-import { getImageReacts } from '../http-api'; // Import de la requête
-
-interface Reacts {
-  likes: number;
-  comments: string[];
-}
-
-const props = defineProps<{ selectedImageId: number | null }>();
-const imageReacts = ref<Reacts | null>(null);
-
-async function fetchReacts(imageId: number) {
-  try {
-    imageReacts.value = await getImageReacts(imageId);
-  } catch (error) {
-    console.error("Erreur lors de la récupération des statistiques :", error);
-  }
-}
-
-// Mettre à jour les Reacts lorsque l'image change
-watch(() => props.selectedImageId, (newId) => {
-  if (newId !== null) {
-    fetchReacts(newId);
-  }
-});
-
-onMounted(() => {
-  if (props.selectedImageId !== null) {
-    fetchReacts(props.selectedImageId);
-  }
-});
-</script>
-
-
 <template>
-  <div v-if="imageReacts" class="image-Reactsions">
-    <p>👍 Likes : {{ imageReacts.likes }}</p>
-    <div v-if="imageReacts.comments.length">
-      <h4>💬 Commentaires :</h4>
-      <ul>
-        <li v-for="(comment, index) in imageReacts.comments" :key="index">
-          {{ comment }}
-        </li>
-      </ul>
+  <div class="reactions-container">
+    <p><strong>Likes :</strong> {{ likesCount }}</p>
+    <button @click="likeImage" class="like-button"> 👍 </button>
+    <button @click="dislikeImage" class="dislike-button"> 👎 </button>
+  </div>
+
+  <div class="commentaire-container">
+    <p><strong>Commentaires : </strong></p>
+    <ul>
+      <li v-for="comment in comments" :key="comment.id">{{ comment.author }} : {{ comment.text }}</li>
+    </ul>
+
+    <div class="comment-input">
+      <input v-model="newComment" placeholder="Ajouter un commentaire..." />
+      <button @click="submitComment" class="submit-comment-button">Envoyer</button>
     </div>
-    <p v-else>Aucun commentaire pour cette image.</p>
   </div>
 </template>
 
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+import axios from 'axios';
+import { getImageLikes, addLike, removeLike, getImageComment} from '../http-api';
+import type { Comment } from '../http-api';
+
+
+const props = defineProps<{
+  images: { id: number; name: string }[];
+  selectedImageId?: number | null;
+}>();
+
+const likesCount = ref<number>(0);
+const comments = ref<Comment[]>([]);
+
+const newComment = ref<string>("");
+
+// Charger les likes
+async function loadLikes() {
+  if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
+    try {
+      likesCount.value = await getImageLikes(props.selectedImageId);
+    } catch (error) {
+      console.error("Erreur chargement des likes :", error);
+    }
+  }
+}
+
+// Charger les commentaires
+async function loadComments() {
+  if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
+    try {
+      const response = await getImageComment(props.selectedImageId);
+      
+      // Vérification et extraction correcte des commentaires
+      if (Array.isArray(response)) {
+        comments.value = response.map(comment => ({
+          id: comment.id,
+          author: comment.author || "Inconnu",  // Si `author` est manquant
+          text: comment.text || ""  // Si `text` est manquant
+        }));
+      } else {
+        comments.value = [];
+      }
+
+    } catch (error) {
+      console.error("Erreur chargement des commentaires :", error);
+      comments.value = []; // Assurer une valeur par défaut en cas d'erreur
+    }
+  }
+}
+
+// Ajouter un commentaire avec FormData
+async function submitComment() {
+  if (!newComment.value.trim() || props.selectedImageId === null || props.selectedImageId === undefined) {
+    return;
+  }
+
+  try {
+    let formData = new FormData();
+    formData.append("comment", newComment.value);
+
+    console.log("Données envoyées :", formData.get("comment")); // Vérifie le contenu avant envoi
+
+    await axios.post(`/images/${props.selectedImageId}/reactions_addcomment`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+
+    newComment.value = "";
+    await loadComments();
+  } catch (error) {
+    console.error("Erreur ajout de commentaire :", error);
+  }
+}
+
+// Ajouter et retirer un like
+async function likeImage() {
+  if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
+    try {
+      await addLike(props.selectedImageId);
+      await loadLikes();
+    } catch (error) {
+      console.error("Erreur ajout like :", error);
+    }
+  }
+}
+
+async function dislikeImage() {
+  if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
+    try {
+      await removeLike(props.selectedImageId);
+      await loadLikes();
+    } catch (error) {
+      console.error("Erreur remove like :", error);
+    }
+  }
+}
+
+// Recharger les likes et commentaires à chaque changement d'image
+watch(() => props.selectedImageId, () => {
+  loadLikes();
+  loadComments();
+}, { immediate: true });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style scoped>
-.image-Reactsions {
+.commentaire-container {
+  margin-top: 15px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+}
+
+.comment-input {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.comment-input input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.submit-comment-button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.submit-comment-button:hover {
+  background-color: #0056b3;
+}
+
+.reactions-container {
   margin-top: 10px;
   padding: 10px;
-  background: #f1f1f1;
+  border: 1px solid #ddd;
   border-radius: 5px;
+  background-color: #f9f9f9;
   text-align: center;
+}
+
+.like-button {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.reactions-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+.like-button, .dislike-button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
-ul {
-  list-style: none;
-  padding: 0;
+.like-button {
+  background-color: #4CAF50;  /* Vert */
+  color: white;
 }
 
-li {
-  background: white;
-  padding: 5px;
-  margin: 5px 0;
-  border-radius: 4px;
+.like-button:hover {
+  background-color: #388E3C;
 }
+
+.dislike-button {
+  background-color: #F44336;  /* Rouge */
+  color: white;
+}
+
+.dislike-button:hover {
+  background-color: #D32F2F;
+}
+
 </style>
