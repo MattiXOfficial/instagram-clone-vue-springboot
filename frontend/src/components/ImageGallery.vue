@@ -2,11 +2,12 @@
 import type { Image } from '../http-api';
 
 interface Props {
-  images: Image[]
-  selectedImageId?: number | null
+  images: Image[];
+  selectedImageId?: number | null;
 }
 
-const props = defineProps<Props>();
+// Déstructuration directe des props
+const { images, selectedImageId } = defineProps<Props>();
 const emit = defineEmits(['image-selected']);
 
 function handleImageClick(imageId: number) {
