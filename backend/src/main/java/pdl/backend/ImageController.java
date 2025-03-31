@@ -6,6 +6,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -131,12 +132,25 @@ public class ImageController {
     node.put("id", img.getId());
     node.put("name", img.getName());
     node.put("likes_count", imageDao.getReactionsManager().getLikes(imageDao, id));
+
+    // Comments section.
+    List<Map<String, Object>> comments = new ArrayList<>();
+    ArrayNode commentsArray = mapper.createArrayNode();
+
+    for (Map<String, Object> comment : comments) {
+      ObjectNode commentNode = mapper.createObjectNode();
+      commentNode.put("author", (String) comment.get("author"));
+      commentNode.put("text", (String) comment.get("text"));
+      commentsArray.add(commentNode);
+    }
+
+    node.set("comments", commentsArray);
     nodes.add(node);
 
     return ResponseEntity.ok(nodes);
   }
 
-  // add like (like & comments)
+  // add like
   @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.GET)
   public ResponseEntity<?> addImageLike(@PathVariable("id") int id) throws IOException {
 
@@ -147,7 +161,7 @@ public class ImageController {
     return new ResponseEntity<>(HttpStatus.OK);
   }
 
-  // remove like (like & comments)
+  // remove like
   @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.GET)
   public ResponseEntity<?> removeImageLike(@PathVariable("id") int id) throws IOException {
 
@@ -156,6 +170,29 @@ public class ImageController {
     imageDao.getReactionsManager().removeLike(imageDao, id);
 
     return new ResponseEntity<>(HttpStatus.OK);
+  }
+
+  // add comment
+  @RequestMapping(value = "/images/{id}/reactions_addcomment", method = RequestMethod.POST)
+  public ResponseEntity<?> addComment(@RequestParam("comment") String comment,
+      @PathVariable("id") int id)
+      throws IOException {
+    
+    imageDao.getReactionsManager().addComment(imageDao, id, comment, "Matthieu");
+
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body("Image ajoutée avec succès.");
+  }
+
+  // remove comment
+  @RequestMapping(value = "/images/{id}/reactions_removecomment", method = RequestMethod.POST)
+  public ResponseEntity<?> removeCommEntity(@RequestParam("comment") String comment,
+      @PathVariable("id") int id)
+      throws IOException {
+    
+
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body("Image ajoutée avec succès.");
   }
 
   // besoin 9
