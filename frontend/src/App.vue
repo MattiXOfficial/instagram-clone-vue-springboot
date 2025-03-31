@@ -9,6 +9,7 @@ import UploadFile from './components/UploadFile.vue';
   <SelectAndDelete/>
   <ImageGallery /> <!-- affichage de la gallery d'img-->
   <UploadFile />
+  <Login/>
 </template>
 
 <style>
