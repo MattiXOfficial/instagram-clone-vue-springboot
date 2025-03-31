@@ -1,5 +1,8 @@
 package pdl;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.dao.EmptyResultDataAccessException;
 
 import pdl.backend.ImageDao;
@@ -44,5 +47,10 @@ public class ReactionsManager {
   public void addComment(ImageDao imageDao, int id, String comment, String author) {
     String insertQuery = "UPDATE images_reactions SET comments = comments || jsonb_build_object('author', ?, 'text', ?)";
     imageDao.getConn().update(insertQuery, id);
+  }
+
+  public List<Map<String, Object>> getComments(ImageDao imageDao, int imageId) {
+    String sql = "SELECT comments FROM images_reactions WHERE image_id = ?";
+    return imageDao.getConn().queryForList(sql, imageId);
   }
 }

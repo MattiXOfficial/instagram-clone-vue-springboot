@@ -137,7 +137,7 @@ public class ImageController {
   }
 
   // add like (like & comments)
-  @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.POST, produces = "application/json")
+  @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.POST)
   @ResponseBody
   public ResponseEntity<?> addImageLike(@PathVariable("id") int id) throws IOException {
 
@@ -149,7 +149,7 @@ public class ImageController {
   }
 
   // remove like (like & comments)
-  @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.POST, produces = "application/json")
+  @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.POST)
   @ResponseBody
   public ResponseEntity<?> removeImageLike(@PathVariable("id") int id) throws IOException {
 
