@@ -61,12 +61,31 @@ L'application est accessible via **http://localhost:8181** par défaut.
   <summary>Voir le cahier des Besoins ✅</summary>
     
 <details>
-    <summary> Besoin 1 </summary>
-    Initialiser un ensemble d’images présentes sur le serveur
+    <summary> Besoin 1: Initialiser un ensemble d’images présentes sur le serveur</summary>
+    Description : Lorsque le serveur est lancé, il doit charger toutes les images présentes à l’intérieur du dossier images et les indexer dans une base de données (cf. Besoin 3). Ce dossier
+images doit exister à l’endroit où est lancé le serveur. Seuls les fichiers images correspondants
+aux formats d’image reconnus doivent être traités. Les sous-dossiers du dossier images ne seront
+pas traités.
+Gestion d’erreurs : Si le dossier images n’existe pas depuis l’endroit où a été lancé le serveur,
+une erreur explicite doit être levée.
+Tests :        
+      Lancement de l’exécutable depuis un environnement vide, une erreur doit se déclencher
+indiquant que le dossier images n’est pas présent.
+      Mise en place d’un dossier de test contenant des images aux formats reconnus ainsi que
+des documents avec des extensions non-reconnues comme étant des images (e.g., .txt).
 </details>
 
+<details>
+    <summary> Besoin 2 : Gérer les images présentes sur le serveur</summary>
+   Description : Le serveur gère un ensemble d’images. Il permet d’accéder aux données brutes
+de chaque image ainsi qu’aux méta-données nécessaires aux réponses aux requêtes (identifiant,
+nom de fichier, taille de l’image, format,...). Le serveur peut :
+    accéder à une image via son identifiant,    
+    supprimer une image via son identifiant,
+    ajouter une image,construire la liste des images disponibles (composée uniquement des métadonnées).
+Le serveur garantit la persistance des données : le dossier images contient à tout moment l’ensemble des images disponibles qui sont également indexées dans la base de données.
+</details>
 
-Initialiser un ensemble d’images présentes sur le serveur
 
 **Besoin 2**
 Gérer les images présentes sur le serveur
