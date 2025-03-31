@@ -67,7 +67,18 @@ L'application est accessible via **http://localhost:8181** par défaut.
 ⚠️ **Besoin 11:**  
     Non implémenté
     les images ne sont pas cliquables mais les métadonnées sont accessibles via **.../images**  
+<details>
+  <summary>test</summary>
 
+  ## Partie cachée
+
+  Cette section contient des informations supplémentaires qui ne sont visibles que lorsque l'utilisateur clique sur le résumé ci-dessus.
+
+  - Point 1
+  - Point 2
+  - Point 3
+
+</details>
 
 ## Tests & Compatibilité
 
