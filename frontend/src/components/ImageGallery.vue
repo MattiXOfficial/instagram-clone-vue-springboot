@@ -1,28 +1,28 @@
+<script setup lang="ts">
+import type { Image } from '../http-api';
+
+interface Props {
+  images: Image[]
+  selectedImageId?: number | null
+}
+
+const props = defineProps<Props>();
+const emit = defineEmits(['image-selected']);
+
+function handleImageClick(imageId: number) {
+  emit('image-selected', imageId);
+}
+</script>
 
 <template>
-    <div class="image-gallery">
-      <h2>Images de la galerie</h2>
-      <img v-for="image in images" :key="image.id" :src="`/images/` + image.id" :alt="image.name">
+    <div class="gallery-grid">
+      <img 
+        v-for="image in images" 
+        :key="image.id" 
+        :src="`/images/${image.id}`" 
+        :alt="image.name"
+        :class="{ 'selected-image': image.id === selectedImageId }"
+        @click="handleImageClick(image.id)"
+      />
     </div>
-  </template>
-  
-  <script setup lang="ts">
-  import { ref, onMounted } from 'vue';
-  import { getImages } from '../http-api';
-  import type { Image } from '../http-api';
-  
-  const images = ref<Image[]>([]); //enelve soulignement rouge du type des image.id etc
-  
-  async function loadImages() {
-    try {
-      images.value = await getImages();
-    } catch (error) {
-      console.error('Erreur chargement img :', error);
-    }
-  }
-  
-  onMounted(() => {
-    loadImages();
-  });
-  </script>
-  
+</template>

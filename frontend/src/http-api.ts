@@ -7,6 +7,8 @@ export interface Image {
     id: number;
     name: string;
 }
+
+
 export interface Data {
     file: string;
 }
@@ -26,7 +28,7 @@ export async function getImages(): Promise<Image[]> { //promise image car async 
         const response = await axios.get('/images');
         return response.data;
     } catch (error) {
-        console.error('Erreur lors du chargement des images:', error);
+        console.error('Erreur getImages:', error);
         throw error;
     }
 }
@@ -36,7 +38,7 @@ export async function getimgfordisplay(imageId: number): Promise<Blob> {
         const response = await axios.get(`/images/${imageId}`, { responseType: 'blob' });
         return response.data;
     } catch (error) {
-        console.error('Erreur chargement données image:', error);
+        console.error('Erreur getimgfordisplay :', error);
         throw error;
     }
 }
@@ -50,7 +52,7 @@ export async function deleteImageFromServer(imageId: number) {
             console.error('probleme serv : ', error.response.status);
             console.error('data : ', error.response.data);
         } else {
-            console.error('erreur inconnu', error);
+            console.error('erreur deleteImageFromServer', error);
         }
         throw error;
     }
@@ -62,7 +64,7 @@ export async function getSimilarImages(imageId: number, number: number, descript
         });
         return response.data;
     } catch (error) {
-        console.error('Erreur lors de la récupération des images similaires:', error);
+        console.error('Erreur getSimilarImages :', error);
         throw error;
     }
 }
@@ -84,7 +86,17 @@ export async function getMetadataForImage(imageId: number): Promise<Metadata | n
             return null;
         }
     } catch (error) {
-        console.error('Erreur lors de la récupération des métadonnées:', error);
+        console.error('Erreur getMetadataForImage:', error);
+        throw error;
+    }
+}
+
+export async function getImageReacts(imageId: number) {
+    try {
+        const response = await axios.get(`/images/${imageId}/reacts`);
+        return response.data;
+    } catch (error) {
+        console.error("Erreur getImageReact : ", error);
         throw error;
     }
 }
