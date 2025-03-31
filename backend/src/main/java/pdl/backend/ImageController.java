@@ -137,8 +137,7 @@ public class ImageController {
   }
 
   // add like (like & comments)
-  @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.POST)
-  @ResponseBody
+  @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.GET)
   public ResponseEntity<?> addImageLike(@PathVariable("id") int id) throws IOException {
 
     Image img = imageDao.retrieve(id).get();
@@ -149,8 +148,7 @@ public class ImageController {
   }
 
   // remove like (like & comments)
-  @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.POST)
-  @ResponseBody
+  @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.GET)
   public ResponseEntity<?> removeImageLike(@PathVariable("id") int id) throws IOException {
 
     Image img = imageDao.retrieve(id).get();
