@@ -236,6 +236,7 @@ informations suivantes :
 — Navigateur(s) web sur lesquels votre client a été testé incluant la version de celui-ci, voir
 Besoin 17.
 </details> 
+
 </details>
 
 ## Tests & Compatibilité
