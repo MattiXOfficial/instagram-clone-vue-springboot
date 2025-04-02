@@ -58,7 +58,7 @@ L'application est accessible via **http://localhost:8181** par défaut.
 
 ## Cahier des besoins
 <details>
-  <summary>Voir le cahier des Besoins ✅</summary>
+  <summary>✅ Voir le cahier des Besoins</summary>
     
 <details>
     <summary>✅ Besoin 1: Initialiser un ensemble d’images présentes sur le serveur</summary>
@@ -239,7 +239,7 @@ Besoin 17.
 </details>
 
 <details>
-    <summary>Besoin Custom </summary>
+    <summary>⚠️ Besoin Custom </summary>
     <details>
     <summary>⚠️ Besoin Custom : Login</summary>
     nous avons implémenté à l'aide de spring-security une page de login/motdepasse
