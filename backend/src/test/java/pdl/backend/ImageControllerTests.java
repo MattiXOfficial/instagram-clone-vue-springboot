@@ -13,12 +13,17 @@ import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -29,9 +34,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import pdl.backend.security.WebSecurityConfig;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(OrderAnnotation.class)
+@Import(WebSecurityConfig.class)
+@ExtendWith(SpringExtension.class) 
+@ContextConfiguration
+@WithMockUser(username = "user", roles = {"USER"})
+
 public class ImageControllerTests {
 
   @Autowired private MockMvc mockMvc;
@@ -49,7 +61,7 @@ public class ImageControllerTests {
         .andDo(print())
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON));
-  }
+  } 
 
   @Test
   @Order(2)
@@ -103,8 +115,7 @@ public class ImageControllerTests {
         .andExpect(status().isOk());
   }
 
-  
-  @Test
+@Test
 @Order(8)
 public void createImageShouldReturnSuccess() throws Exception {
   //code evite doublon et bug du test
@@ -120,7 +131,7 @@ public void createImageShouldReturnSuccess() throws Exception {
     }
 
     // recupe list image json
-    String response = this.mockMvc.perform(get("/images"))
+    String response = this.mockMvc.perform(get("/images").header("Authorization", "Bearer a_very_secure_secret_key_for_jwt_1234567890"))
             .andDo(print())
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();

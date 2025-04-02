@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "vee-validate": "^4.15.0",
+    "vuex": "^4.0.2",
+    "vuex-module-decorators": "^2.0.0",
+    "yup": "^1.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.16"
+  }
+}

@@ -1,147 +1,126 @@
-<script setup lang="ts">
-import SelectAndDelete from './components/SelectAndDelete.vue'
-import UploadFile from './components/UploadFile.vue';
-</script>
-
 <template>
-  <SelectAndDelete/>
-  <UploadFile />
+  <div id="app">
+    <!-- Navbar affichée seulement si l'utilisateur est connecté -->
+    <nav v-if="currentUser" class="navbar navbar-expand navbar-dark bg-dark">
+      <a href="/" class="navbar-brand">bezKoder</a>
+      <div class="navbar-nav mr-auto">
+        <li class="nav-item">
+          <router-link to="/home" class="nav-link">
+            <font-awesome-icon icon="home" /> Home
+          </router-link>
+        </li>
+        <li v-if="showAdminBoard" class="nav-item">
+          <router-link to="/admin" class="nav-link">Admin Board</router-link>
+        </li>
+        <li v-if="showModeratorBoard" class="nav-item">
+          <router-link to="/mod" class="nav-link">Moderator Board</router-link>
+        </li>
+        <li class="nav-item">
+          <router-link to="/user" class="nav-link">User</router-link>
+        </li>
+      </div>
+
+      <div class="navbar-nav ml-auto">
+        <li class="nav-item">
+          <router-link to="/profile" class="nav-link">
+            <font-awesome-icon icon="user" />
+            {{ currentUser.username }}
+          </router-link>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" @click.prevent="logOut">
+            <font-awesome-icon icon="sign-out-alt" /> LogOut
+          </a>
+        </li>
+      </div>
+    </nav>
+
+    <!-- Affichage conditionnel -->
+    <div class="container">
+      <template v-if="currentUser">
+        <!-- Afficher ces composants une fois l'utilisateur connecté -->
+        <SelectAndDelete @update-selected-image="updateSelectedImage" />
+        <UploadFile />
+        <ImageReactions :images="images" :selectedImageId="selectedImage" />
+        
+        <!-- Router View pour d'autres pages -->
+        <router-view />
+      </template>
+
+      <!-- Si pas connecté, afficher directement le Login/Register -->
+      <div v-else class="auth-container">
+        <Login v-if="!showRegister" />
+        <Register v-else />
+
+        <!-- Lien pour basculer entre Login et Register -->
+        <p class="switch-form">
+          <span v-if="!showRegister">
+            Vous n'avez pas de compte ?
+            <a href="#" @click.prevent="showRegister = true">Créez-en un</a>
+          </span>
+          <span v-else>
+            Vous avez déjà un compte ?
+            <a href="#" @click.prevent="showRegister = false">Connectez-vous</a>
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
 </template>
 
-<style>
-body {
-  font-family: 'Arial', sans-serif;
-  background-color: #f4f4f4;
-  margin: 0;
-  padding: 0;
-  color: #333;
+<script>
+import Login from "@/components/Login.vue";
+import Register from "@/components/Register.vue";
+
+export default {
+  components: {
+    Login,
+    Register,
+  },
+  data() {
+    return {
+      showRegister: false, // Permet de basculer entre Login et Register
+    };
+  },
+  computed: {
+    currentUser() {
+      return this.$store.state.auth.user;
+    },
+    showAdminBoard() {
+      return this.currentUser?.roles?.includes("ROLE_ADMIN") || false;
+    },
+    showModeratorBoard() {
+      return this.currentUser?.roles?.includes("ROLE_MODERATOR") || false;
+    },
+  },
+  methods: {
+    logOut() {
+      this.$store.dispatch("auth/logout");
+      this.$router.push("/login");
+    },
+  },
+};
+</script>
+
+<style scoped>
+.auth-container {
+  max-width: 400px;
+  margin: 50px auto;
+  text-align: center;
 }
 
-.css {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 800px;
-  margin: 0 auto;
+.switch-form {
+  margin-top: 15px;
 }
 
-.image-container {
-  display: flex;
-  justify-content: center;
-}
-
-.image-container img {
-  max-width: 50%;
-  height: auto;
-  border-radius: 10px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-.button-group {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-button {
-  background-color: #007bff;
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  margin: 10px 5px;
-  border-radius: 5px;
+.switch-form a {
+  color: #007bff;
+  text-decoration: none;
+  font-weight: bold;
   cursor: pointer;
-  transition: background 0.3s ease-in-out;
 }
 
-button:hover {
-  background-color: #0056b3;
-}
-
-select {
-  width: 200px;
-  padding: 8px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-  margin-bottom: 10px;
-}
-
-input[type="number"], input[type="file"] {
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-  width: 100%;
-}
-
-/* Styles pour la galerie */
-.image-gallery {
-  margin-top: 2rem;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 20px;
-  padding: 20px;
-  background-color: white;
-  border-radius: 10px;
-}
-
-.gallery-grid img {
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
-  transition: transform 0.3s ease-in-out;
-  cursor: pointer;
-  aspect-ratio: 1/1;
-  object-fit: cover;
-}
-
-.gallery-grid img:hover {
-  transform: scale(1.05);
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-.gallery-grid img.selected-image {
-  border: 3px solid #007bff;
-  box-sizing: border-box;
-}
-
-.metadata {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-.container {
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  background: white;
-  border-radius: 5px;
-  margin-bottom: 10px;
-  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-img {
-  border-radius: 5px;
+.switch-form a:hover {
+  text-decoration: underline;
 }
 </style>
