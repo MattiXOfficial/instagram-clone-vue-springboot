@@ -55,7 +55,7 @@ async function fetchSimilarImages() {
       <div v-if="isLoading">Chargement...</div>
       <ul v-else>
         <li v-for="image in similarImages" :key="image.id">
-          <img :src="`/images/${image.id}`" :alt="image.name" width="100">
+          <img :src="`/images/${image.id}`" :alt="image.name" width="100" >
           <p><strong>{{ image.name }}</strong> ({{ image.size }}, {{ image.format }})</p>
           <p>Score de similarité : <strong>{{ image.score }}</strong></p>
         </li>

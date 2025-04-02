@@ -3,6 +3,9 @@ import { ref, onMounted } from 'vue';
 import { getImages, getimgfordisplay, deleteImageFromServer, getMetadataForImage } from '../http-api';
 import type { Image, Metadata } from '../http-api';
 import Compatibility from './Compatibility.vue';
+import ImageGallery from './ImageGallery.vue';
+
+const emit = defineEmits(['update-selected-image']); // 🔥 Ajout de l'emit
 
 const images = ref<Image[]>([]);
 const selectedImage = ref<number | null>(null);
@@ -17,10 +20,15 @@ async function loadImages() {
   }
 }
 
+function selectImage(imageId: number) {
+  selectedImage.value = imageId;
+  emit('update-selected-image', imageId); // 🔥 Envoi de l'ID sélectionné à App.vue
+  displaySelectedImage();
+}
+
 function selectFirstImage() {
   if (images.value.length > 0) {
-    selectedImage.value = images.value[0].id;
-    displaySelectedImage();
+    selectImage(images.value[0].id);
   }
 }
 
@@ -43,13 +51,12 @@ async function deleteSelectedImage() {
     await deleteImageFromServer(selectedImage.value);
     images.value = images.value.filter(image => image.id !== selectedImage.value);
     if (images.value.length > 0) {
-      selectedImage.value = images.value[0].id;
-      displaySelectedImage();
+      selectImage(images.value[0].id);
     } else {
       selectedImage.value = null;
       displayedImageUrl.value = '';
+      emit('update-selected-image', null); // 🔥 Remet à zéro l'ID dans App.vue
     }
-    location.reload();
   } catch (error) {
     console.error('Erreur lors de la suppression de l\'image:', error);
   }
@@ -81,26 +88,162 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="css">
-    <select v-model="selectedImage" @change="displaySelectedImage" style="width: 200px;">
+  <div class="select-and-delete-container">
+    <select v-model="selectedImage" @change="selectImage(selectedImage!)" class="image-selector">
       <option v-for="image in images" :key="image.id" :value="image.id">{{ image.name }}</option>
     </select>
-    <img v-if="displayedImageUrl" :src="displayedImageUrl" alt="Image sélectionnée" height="50%" width="50%">
-
-    <button @click="deleteSelectedImage">Supprimer l'image</button>
-    <button @click="downloadSelectedImage" v-if="displayedImageUrl">Télécharger l'image</button>
-    
-    <button @click="showImageMetadata">Afficher les métadonnées</button>
-    
-    <div v-if="imageMetadata">
+    <div class="action-buttons">
+      <button @click="deleteSelectedImage" class="action-button delete-button">Supprimer</button>
+      <button @click="downloadSelectedImage" v-if="displayedImageUrl" class="action-button download-button">Télécharger</button>
+      <button @click="showImageMetadata" class="action-button metadata-button">Métadonnées</button>
+      <Compatibility :selectedImage="selectedImage" />
+    </div>
+    <div class="main-image-container">
+      <img v-if="displayedImageUrl" :src="displayedImageUrl" class="main-image">
+    </div>
+    <div v-if="imageMetadata" class="metadata-display">
       <h3>Informations de l'image :</h3>
       <p><strong>Nom :</strong> {{ imageMetadata.file }}</p>
       <p><strong>Taille :</strong> {{ imageMetadata.size }}</p>
       <p><strong>Format :</strong> {{ imageMetadata.format }}</p>
       <p><strong>Id :</strong> {{ imageMetadata.id }}</p>
     </div>
-    
-    <Compatibility :selectedImage="selectedImage" />
+    <ImageGallery 
+      :images="images" 
+      @image-selected="selectImage" 
+      :selectedImageId="selectedImage"
+    />
   </div>
 </template>
+<style scoped>
+.select-and-delete-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
 
+.image-selector {
+  width: 200px;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  margin-bottom: 10px;
+}
+
+.main-image-container {
+  display: flex;
+  justify-content: center;
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.main-image {
+  max-width: 100%;
+  max-height: 500px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.compatibility-container {
+  display: flex;
+  justify-content: flex-start; /* Aligne à gauche */
+  width: 100%;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.action-button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 14px;
+}
+
+.delete-button {
+  background-color: #dc3545;
+  color: white;
+}
+
+.delete-button:hover {
+  background-color: #c82333;
+}
+
+.download-button {
+  background-color: #28a745;
+  color: white;
+}
+
+.download-button:hover {
+  background-color: #218838;
+}
+
+.metadata-button {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.metadata-button:hover {
+  background-color: #138496;
+}
+
+.metadata-display {
+  background-color: #f8f9fa;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+/* Styles pour la galerie intégrée */
+.image-gallery {
+  margin-top: 30px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.gallery-item {
+  cursor: pointer;
+  transition: transform 0.2s;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 5px;
+}
+
+.gallery-item:hover {
+  transform: scale(1.03);
+}
+
+.gallery-item.selected {
+  border-color: #007bff;
+}
+
+.thumbnail {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.image-name {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>
