@@ -236,8 +236,28 @@ informations suivantes :
 — Navigateur(s) web sur lesquels votre client a été testé incluant la version de celui-ci, voir
 Besoin 17.
 </details> 
-
 </details>
+
+<details>
+    <summary>Besoin Custom </summary>
+    <details>
+    <summary>⚠️ Besoin Custom : Login</summary>
+    nous avons implémenté à l'aide de spring-security une page de login/motdepasse
+    permettant de sécuriser l'accès aux photos de notre site. les utilisateurs sont stockées
+    dans la base de données avec leur mot de passe crypté pour éviter les fuites de données.
+    </details> 
+
+<details>
+    <summary>⚠️ Besoin Custom : Like/Comment</summary>
+    nous avons implémenté les fonctionnalitées de like et commentaires
+    permettant aux utilisateurs connectés d'intéragir avec les autres utilisateurs.  
+</details> 
+
+<details>
+    <summary>⚠️ Besoin Custom : IA Générative</summary>
+    Work in progress...
+</details> 
+</details> 
 
 ## Tests & Compatibilité
 
