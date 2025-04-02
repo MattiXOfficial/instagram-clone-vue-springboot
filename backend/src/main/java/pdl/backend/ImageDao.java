@@ -17,12 +17,15 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import pdl.ReactionsManager;
+
 
 @Repository
 public class ImageDao implements Dao<Image>, InitializingBean {
 
   @Autowired
   private JdbcTemplate jdbcTemplate;
+  private ReactionsManager reactionsManager;
 
   public ImageDao() { }
 
@@ -39,7 +42,11 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   public void afterPropertiesSet() throws Exception {
     // Drop tables
     jdbcTemplate.execute("DROP TABLE IF EXISTS image_descriptors");
+    jdbcTemplate.execute("DROP TABLE IF EXISTS images_reactions");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
+
+    // Create an instance of the reactions system for code clarity.
+    reactionsManager = new ReactionsManager();
 
     // Create tables
     this.jdbcTemplate.execute(
@@ -47,6 +54,8 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
+
+    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS images_reactions (id INT REFERENCES images(id) ON DELETE CASCADE, likes_count INT, comments JSONB DEFAULT '[]');");
 
     // get the "images" folder.
     File folder_images = new File("../images");
@@ -73,6 +82,8 @@ public class ImageDao implements Dao<Image>, InitializingBean {
       System.err.println("Le dossier images n'existe pas.");
     }
   }
+
+  
 
   /*
    * get an Image object from a given id.
@@ -139,21 +150,29 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     // Conversion image en byte -> bufferedImage
     ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(img.getImage());
 
+    int image_id = getImageIdByName(img.getName());
+
     try {
       BufferedImage image = ImageIO.read(byteArrayInputStream);
       float[] histo2d = HistogramManager.computeHistogram2D(image);
       float[] histo3d = HistogramManager.computeHistogram3D(image);
       img.histogram_2D = histo2d;
       img.histogram_3D = histo3d;
-      jdbcTemplate.update(insertDescriptorQuery, getImageIdByName(img.getName()), histo2d, histo3d);
+      jdbcTemplate.update(insertDescriptorQuery, image_id, histo2d, histo3d);
     } catch (IOException e) {
       System.out.println("Erreur lors de l'ajout des histogrammes de l'image " + img.getName());
     }
+
+    // insert the image into the reactions table when it's created.
+    String reactions_query = "INSERT INTO images_reactions (id, likes_count) VALUES (?, 0)";
+    jdbcTemplate.update(reactions_query, image_id);
   }
 
   @Override
   public void delete(final Image img) {
     jdbcTemplate.update("DELETE FROM images WHERE id = ?", img.getId());
+    jdbcTemplate.update("DELETE FROM images_reactions WHERE id = ?", img.getId());
+    jdbcTemplate.update("DELETE FROM image_descriptors WHERE id = ?", img.getId());
 
     File file = new File("./images/" + img.getName());
     file.delete();
@@ -166,5 +185,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
 
   public JdbcTemplate getConn() {
     return jdbcTemplate;
+  }
+
+  public ReactionsManager getReactionsManager() {
+    return reactionsManager;
   }
 }

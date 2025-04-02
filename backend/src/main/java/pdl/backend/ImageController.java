@@ -6,6 +6,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -118,48 +119,124 @@ public class ImageController {
         .body("Image ajoutée avec succès.");
   }
 
-    // besoin 9
-    @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
-    @ResponseBody
-    public ResponseEntity<?> getSimilarImages(
-            @PathVariable("id") int id,
-            @RequestParam("number") int number,
-            @RequestParam("descriptor") String descriptor) throws IOException {
+  // get reactions (like & comments)
+  @RequestMapping(value = "/images/{id}/reactions", method = RequestMethod.GET, produces = "application/json")
+  @ResponseBody
+  public ResponseEntity<?> getImageReactions(@PathVariable("id") int id) throws IOException {
+
+    final ArrayNode nodes = mapper.createArrayNode();
+
+    Image img = imageDao.retrieve(id).get();
+
+    ObjectNode node = mapper.createObjectNode();
+    node.put("id", img.getId());
+    node.put("name", img.getName());
+    node.put("likes_count", imageDao.getReactionsManager().getLikes(imageDao, id));
+
+    // Comments section.
+    List<Map<String, Object>> comments = new ArrayList<>();
+    ArrayNode commentsArray = mapper.createArrayNode();
+
+    for (Map<String, Object> comment : comments) {
+      ObjectNode commentNode = mapper.createObjectNode();
+      commentNode.put("author", (String) comment.get("author"));
+      commentNode.put("text", (String) comment.get("text"));
+      commentsArray.add(commentNode);
+    }
+
+    node.set("comments", commentsArray);
+    nodes.add(node);
+
+    return ResponseEntity.ok(nodes);
+  }
+
+  // add like
+  @RequestMapping(value = "/images/{id}/reactions_addlike", method = RequestMethod.GET)
+  public ResponseEntity<?> addImageLike(@PathVariable("id") int id) throws IOException {
+
+    Image img = imageDao.retrieve(id).get();
+    img.addLike();
+    imageDao.getReactionsManager().addLike(imageDao, id);
+
+    return new ResponseEntity<>(HttpStatus.OK);
+  }
+
+  // remove like
+  @RequestMapping(value = "/images/{id}/reactions_removelike", method = RequestMethod.GET)
+  public ResponseEntity<?> removeImageLike(@PathVariable("id") int id) throws IOException {
+
+    Image img = imageDao.retrieve(id).get();
+    img.removeLike();
+    imageDao.getReactionsManager().removeLike(imageDao, id);
+
+    return new ResponseEntity<>(HttpStatus.OK);
+  }
+
+  // add comment
+  @RequestMapping(value = "/images/{id}/reactions_addcomment", method = RequestMethod.POST)
+  public ResponseEntity<?> addComment(@RequestParam("comment") String comment,
+      @PathVariable("id") int id)
+      throws IOException {
+    
+    imageDao.getReactionsManager().addComment(imageDao, id, comment, "Matthieu");
+
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body("Image ajoutée avec succès.");
+  }
+
+  // remove comment
+  @RequestMapping(value = "/images/{id}/reactions_removecomment", method = RequestMethod.POST)
+  public ResponseEntity<?> removeCommEntity(@RequestParam("comment") String comment,
+      @PathVariable("id") int id)
+      throws IOException {
+    
+
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body("Image ajoutée avec succès.");
+  }
+
+  // besoin 9
+  @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
+  @ResponseBody
+  public ResponseEntity<?> getSimilarImages(
+          @PathVariable("id") int id,
+          @RequestParam("number") int number,
+          @RequestParam("descriptor") String descriptor) throws IOException {
 
 
-      if (!descriptor.equals("histogram_3d") && !descriptor.equals("histogram_2d") && !descriptor.equals("combined")) {
+    if (!descriptor.equals("histogram_3d") && !descriptor.equals("histogram_2d") && !descriptor.equals("combined")) {
+      ObjectNode errorNode = mapper.createObjectNode();
+      errorNode.put("error", "Bad descriptor. Must be 'histoRGB' or 'histoTeinteSaturation' or 'combined'.");
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorNode);
+    }
+    Image queryImage = imageDao.retrieve(id).get();
+    if (queryImage == null) {
         ObjectNode errorNode = mapper.createObjectNode();
-        errorNode.put("error", "Bad descriptor. Must be 'histoRGB' or 'histoTeinteSaturation' or 'combined'.");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorNode);
-      }
-      Image queryImage = imageDao.retrieve(id).get();
-      if (queryImage == null) {
-          ObjectNode errorNode = mapper.createObjectNode();
-          errorNode.put("error", "Image not found");
-          return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorNode);
-      }
+        errorNode.put("error", "Image not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorNode);
+    }
 
-      final ArrayNode nodes = mapper.createArrayNode();
+    final ArrayNode nodes = mapper.createArrayNode();
 
-      // Récupérer les images similaires
-      List<Map<String, Object>> similarImages = HistogramManager.getNeighborsFromTarget(imageDao, id, descriptor, number);
+    // Récupérer les images similaires
+    List<Map<String, Object>> similarImages = HistogramManager.getNeighborsFromTarget(imageDao, id, descriptor, number);
 
-      // Ajouter les informations des images similaires à la réponse
-      for (Map<String, Object> images : similarImages) {
+    // Ajouter les informations des images similaires à la réponse
+    for (Map<String, Object> images : similarImages) {
 
-        int image = (int) images.get("id");
-        Image img = imageDao.retrieve(image).get();
+      int image = (int) images.get("id");
+      Image img = imageDao.retrieve(image).get();
 
-        ObjectNode node = mapper.createObjectNode();
-        node.put("name", img.getName());
-        node.put("id", img.getId());
-        node.put("size", img.getSize());
-        node.put("format", img.getFormat());
-        node.put("score", String.valueOf(images.get("score")));
-        nodes.add(node);
-      }
+      ObjectNode node = mapper.createObjectNode();
+      node.put("name", img.getName());
+      node.put("id", img.getId());
+      node.put("size", img.getSize());
+      node.put("format", img.getFormat());
+      node.put("score", String.valueOf(images.get("score")));
+      nodes.add(node);
+    }
 
-      return ResponseEntity.ok(nodes);
+    return ResponseEntity.ok(nodes);
   }
 
   // affichage la liste des images avec mapper et des nodes
