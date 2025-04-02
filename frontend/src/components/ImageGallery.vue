@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import type { Image } from '../http-api';
+import type { Props } from '../http-api';
 
-interface Props {
-  images: Image[];
-  selectedImageId?: number | null;
-}
-
-// Déstructuration directe des props
 const { images, selectedImageId } = defineProps<Props>();
 const emit = defineEmits(['image-selected']);
 
