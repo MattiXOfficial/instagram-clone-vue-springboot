@@ -5,6 +5,7 @@ import ImageReactions from './components/ImageReactions.vue';
 import { onMounted, ref } from 'vue';
 import type { Image } from './http-api';
 import LoginForm from './components/LoginForm.vue';
+import LogoutButton from './components/LogoutButton.vue';
 
 const isAuthenticated = ref(false);
 
@@ -32,6 +33,7 @@ function updateSelectedImage(imageId: number | null) {
 <template>
   <LoginForm v-if="!isAuthenticated" @login-success="handleLoginSuccess" />
   <div v-else class="app-content">
+  <LogoutButton/>
   <SelectAndDelete @update-selected-image="updateSelectedImage" />
   <UploadFile />
   <ImageReactions :images="images" :selectedImageId="selectedImage" />

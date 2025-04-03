@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -16,6 +18,12 @@ public class AuthController {
     public AuthController(ImageDao imageDao,BCryptPasswordEncoder passwordEncoder) {
         this.imageDao = imageDao;
         this.passwordEncoder = passwordEncoder;
+    }
+
+        @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpServletRequest request) {
+        
+        return ResponseEntity.ok("Déconnexion réussie");
     }
 
     @PostMapping("/login")
