@@ -272,4 +272,4 @@ Besoin 17.
 2. Ouvrez une **pull request** 🚀  
 
 ## Licence
-📜 Ce projet est sous licence **MIT**.
+📜 Ce projet est sous licence **CC-BY**.

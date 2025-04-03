@@ -17,9 +17,6 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import pdl.ReactionsManager;
-
-
 @Repository
 public class ImageDao implements Dao<Image>, InitializingBean {
 
@@ -27,7 +24,8 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   private JdbcTemplate jdbcTemplate;
   private ReactionsManager reactionsManager;
 
-  public ImageDao() { }
+  public ImageDao() {
+  }
 
   // Convert file to byte array for the database.
   public byte[] readFileToByteArray(File file) throws IOException {
@@ -55,7 +53,8 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS image_descriptors (id SERIAL PRIMARY KEY, image_id INT REFERENCES images(id) ON DELETE CASCADE, histogram_2D VECTOR(256), histogram_3D VECTOR(768),UNIQUE(image_id) );");
 
-    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS images_reactions (id INT REFERENCES images(id) ON DELETE CASCADE, likes_count INT, comments JSONB DEFAULT '[]');");
+    this.jdbcTemplate.execute(
+        "CREATE TABLE IF NOT EXISTS images_reactions (id INT REFERENCES images(id) ON DELETE CASCADE, likes_count INT, comments JSONB DEFAULT '[]');");
 
     // get the "images" folder.
     File folder_images = new File("../images");
@@ -82,8 +81,6 @@ public class ImageDao implements Dao<Image>, InitializingBean {
       System.err.println("Le dossier images n'existe pas.");
     }
   }
-
-  
 
   /*
    * get an Image object from a given id.
@@ -135,7 +132,8 @@ public class ImageDao implements Dao<Image>, InitializingBean {
   }
 
   /*
-   * Insert the image into the database. And insert histograms into the second table.
+   * Insert the image into the database. And insert histograms into the second
+   * table.
    */
 
   @Override
