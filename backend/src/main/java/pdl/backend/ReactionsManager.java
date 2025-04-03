@@ -1,15 +1,20 @@
 package pdl.backend;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 public class ReactionsManager {
 
-  public ReactionsManager() {}
+  public ReactionsManager() {
+  }
 
-   /*
+  /*
    * Add like to a post.
    */
   public void addLike(ImageDao imageDao, int id) {
@@ -18,8 +23,8 @@ public class ReactionsManager {
   }
 
   /*
-  * Remove like from a post. 
-  */
+   * Remove like from a post.
+   */
   public void removeLike(ImageDao imageDao, int id) {
     String insertQuery = "UPDATE images_reactions SET likes_count = likes_count - 1 WHERE id = ?";
     imageDao.getConn().update(insertQuery, id);
@@ -42,17 +47,42 @@ public class ReactionsManager {
   /*
    * Add comment
    */
-  public void addComment(ImageDao imageDao, int id, String comment, String author) {
-    String insertQuery = "UPDATE images_reactions SET comments = comments || jsonb_build_object('author', ?, 'text', ?) WHERE id = ?";
-    imageDao.getConn().update(insertQuery, id);
+  public void addComment(ImageDao imageDao, int id, String comment) {
+    String insertQuery = "UPDATE images_reactions " +
+        "SET comments = COALESCE(comments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('author', 'Matthieu', 'text', ?)) "
+        +
+        "WHERE id = ?";
+
+    imageDao.getConn().update(insertQuery, comment, id);
   }
 
   /*
    * Get the comments of a post.
    */
 
+  @SuppressWarnings("unchecked")
   public List<Map<String, Object>> getComments(ImageDao imageDao, int imageId) {
-    String sql = "SELECT comments FROM images_reactions WHERE image_id = ?";
-    return imageDao.getConn().queryForList(sql, imageId);
+    String sql = "SELECT comments FROM images_reactions WHERE id = ?";
+    List<Map<String, Object>> result = imageDao.getConn().queryForList(sql, imageId);
+
+    // Vérification de l'existence des commentaires
+    if (!result.isEmpty()) {
+      Map<String, Object> commentsData = result.get(0);
+      String commentsJson = (String) commentsData.get("comments");
+
+      // On suppose que la colonne 'comments' est de type JSONB et qu'on l'a sous
+      // forme de texte
+      try {
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<Map<String, Object>> commentsList = objectMapper.readValue(commentsJson, List.class);
+        return commentsList;
+      } catch (IOException e) {
+        e.printStackTrace();
+        return new ArrayList<>();
+      }
+    }
+
+    return new ArrayList<>();
   }
+
 }

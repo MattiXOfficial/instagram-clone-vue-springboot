@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -123,31 +124,47 @@ public class ImageController {
   @RequestMapping(value = "/images/{id}/reactions", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ResponseEntity<?> getImageReactions(@PathVariable("id") int id) throws IOException {
+    final ObjectNode responseNode = mapper.createObjectNode();
 
-    final ArrayNode nodes = mapper.createArrayNode();
+    // Récupérer l'image
+    Image img = imageDao.retrieve(id).orElse(null);
+    if (img == null) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND)
+          .body(Map.of("error", "Image not found"));
+    }
 
-    Image img = imageDao.retrieve(id).get();
+    // Récupérer le nombre de likes
+    int likesCount = imageDao.getReactionsManager().getLikes(imageDao, id);
 
-    ObjectNode node = mapper.createObjectNode();
-    node.put("id", img.getId());
-    node.put("name", img.getName());
-    node.put("likes_count", imageDao.getReactionsManager().getLikes(imageDao, id));
+    // Ajouter le nombre de likes et les informations de l'image
+    responseNode.put("id", img.getId());
+    responseNode.put("name", img.getName());
+    responseNode.put("likes_count", likesCount);
 
-    // Comments section.
-    List<Map<String, Object>> comments = new ArrayList<>();
+    // Récupérer les commentaires
+    List<Map<String, Object>> comments = imageDao.getReactionsManager().getComments(imageDao, id);
+
+    // Ajout d'un log pour voir le contenu brut des commentaires récupérés
+    System.out.println("Commentaires récupérés : " + comments);
+
+    // Ajouter les commentaires à la réponse
     ArrayNode commentsArray = mapper.createArrayNode();
-
     for (Map<String, Object> comment : comments) {
       ObjectNode commentNode = mapper.createObjectNode();
-      commentNode.put("author", (String) comment.get("author"));
-      commentNode.put("text", (String) comment.get("text"));
+
+      // Extraction des valeurs avec des castings explicites
+      String author = (String) comment.get("author");
+      String text = (String) comment.get("text");
+
+      // Ajout des valeurs dans le node de réponse
+      commentNode.put("author", author != null ? author : "Inconnu"); // Valeur par défaut si author est null
+      commentNode.put("text", text != null ? text : "Aucun texte"); // Valeur par défaut si text est null
       commentsArray.add(commentNode);
     }
 
-    node.set("comments", commentsArray);
-    nodes.add(node);
+    responseNode.set("comments", commentsArray);
 
-    return ResponseEntity.ok(nodes);
+    return ResponseEntity.ok(responseNode);
   }
 
   // add like
@@ -174,14 +191,15 @@ public class ImageController {
 
   // add comment
   @RequestMapping(value = "/images/{id}/reactions_addcomment", method = RequestMethod.POST)
-  public ResponseEntity<?> addComment(@RequestParam("comment") String comment,
-      @PathVariable("id") int id)
-      throws IOException {
-    
-    imageDao.getReactionsManager().addComment(imageDao, id, comment, "Matthieu");
+  public ResponseEntity<?> addComment(@RequestBody Map<String, String> body,
+      @PathVariable("id") int id) throws IOException {
+
+    String comment = body.get("comment"); // Récupère le commentaire du body
+
+    imageDao.getReactionsManager().addComment(imageDao, id, comment); // Ajoute le commentaire à l'image
 
     return ResponseEntity.status(HttpStatus.CREATED)
-        .body("Image ajoutée avec succès.");
+        .body("Commentaire ajouté avec succès.");
   }
 
   // remove comment
@@ -189,7 +207,6 @@ public class ImageController {
   public ResponseEntity<?> removeCommEntity(@RequestParam("comment") String comment,
       @PathVariable("id") int id)
       throws IOException {
-    
 
     return ResponseEntity.status(HttpStatus.CREATED)
         .body("Image ajoutée avec succès.");
@@ -199,10 +216,9 @@ public class ImageController {
   @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ResponseEntity<?> getSimilarImages(
-          @PathVariable("id") int id,
-          @RequestParam("number") int number,
-          @RequestParam("descriptor") String descriptor) throws IOException {
-
+      @PathVariable("id") int id,
+      @RequestParam("number") int number,
+      @RequestParam("descriptor") String descriptor) throws IOException {
 
     if (!descriptor.equals("histogram_3d") && !descriptor.equals("histogram_2d") && !descriptor.equals("combined")) {
       ObjectNode errorNode = mapper.createObjectNode();
@@ -211,9 +227,9 @@ public class ImageController {
     }
     Image queryImage = imageDao.retrieve(id).get();
     if (queryImage == null) {
-        ObjectNode errorNode = mapper.createObjectNode();
-        errorNode.put("error", "Image not found");
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorNode);
+      ObjectNode errorNode = mapper.createObjectNode();
+      errorNode.put("error", "Image not found");
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorNode);
     }
 
     final ArrayNode nodes = mapper.createArrayNode();

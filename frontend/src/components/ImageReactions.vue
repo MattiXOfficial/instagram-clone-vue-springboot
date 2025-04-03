@@ -70,30 +70,30 @@ async function loadComments() {
   }
 }
 
-// Ajouter un commentaire avec FormData
+// Ajouter un commentaire avec JSON
 async function submitComment() {
   if (!newComment.value.trim() || props.selectedImageId === null || props.selectedImageId === undefined) {
     return;
   }
 
   try {
-    let formData = new FormData();
-    formData.append("comment", newComment.value);
-
-    console.log("Données envoyées :", formData.get("comment")); // Vérifie le contenu avant envoi
-
-    await axios.post(`/images/${props.selectedImageId}/reactions_addcomment`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
+    const response = await axios.post(
+      `/images/${props.selectedImageId}/reactions_addcomment`, 
+      { comment: newComment.value },  // Envoi du commentaire dans le corps de la requête en tant qu'objet JSON
+      {
+        headers: { 'Content-Type': 'application/json' } // On utilise application/json au lieu de multipart/form-data
       }
-    });
+    );
 
-    newComment.value = "";
-    await loadComments();
+    console.log("Réponse serveur :", response.data); // Debug
+    newComment.value = ""; // Réinitialiser le champ de commentaire
+    await loadComments();  // Recharger les commentaires après l'ajout
   } catch (error) {
     console.error("Erreur ajout de commentaire :", error);
   }
 }
+
+
 
 // Ajouter et retirer un like
 async function likeImage() {
