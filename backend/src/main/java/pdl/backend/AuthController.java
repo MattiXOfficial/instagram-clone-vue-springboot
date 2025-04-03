@@ -32,7 +32,7 @@ public class AuthController {
             @RequestParam String password) {
         
         try {
-            // Récupération du hash stocké
+            // recup hash
             String storedHash = imageDao.getConn().queryForObject(
                 "SELECT password FROM users WHERE username = ?",
                 new Object[]{username},
