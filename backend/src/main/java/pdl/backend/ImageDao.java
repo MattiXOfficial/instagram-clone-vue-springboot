@@ -17,8 +17,6 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import pdl.ReactionsManager;
-
 
 @Repository
 public class ImageDao implements Dao<Image>, InitializingBean {
