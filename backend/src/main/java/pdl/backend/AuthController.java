@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -18,13 +20,19 @@ public class AuthController {
         this.passwordEncoder = passwordEncoder;
     }
 
+        @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpServletRequest request) {
+        
+        return ResponseEntity.ok("Déconnexion réussie");
+    }
+
     @PostMapping("/login")
     public ResponseEntity<String> login(
             @RequestParam String username, 
             @RequestParam String password) {
         
         try {
-            // Récupération du hash stocké
+            // recup hash
             String storedHash = imageDao.getConn().queryForObject(
                 "SELECT password FROM users WHERE username = ?",
                 new Object[]{username},
