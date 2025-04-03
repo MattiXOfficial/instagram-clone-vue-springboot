@@ -56,6 +56,8 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     this.jdbcTemplate.execute(
         "CREATE TABLE IF NOT EXISTS images_reactions (id INT REFERENCES images(id) ON DELETE CASCADE, likes_count INT, comments JSONB DEFAULT '[]');");
 
+    this.jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY,username VARCHAR(50) UNIQUE NOT NULL,password VARCHAR(100) NOT NULL)");
+
     // get the "images" folder.
     File folder_images = new File("../images");
     if (folder_images.isDirectory()) {

@@ -2,8 +2,22 @@
 import SelectAndDelete from './components/SelectAndDelete.vue';
 import UploadFile from './components/UploadFile.vue';
 import ImageReactions from './components/ImageReactions.vue';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import type { Image } from './http-api';
+import LoginForm from './components/LoginForm.vue';
+
+const isAuthenticated = ref(false);
+
+// Vérification basique de l'authentification
+onMounted(() => {
+  // En production, utiliser un système de session/token
+  isAuthenticated.value = localStorage.getItem('simpleAuth') === 'true';
+});
+
+function handleLoginSuccess() {
+  isAuthenticated.value = true;
+  localStorage.setItem('simpleAuth', 'true');
+}
 
 const selectedImage = ref<number | null>(null);
 const images = ref<Image[]>([]);
@@ -16,9 +30,12 @@ function updateSelectedImage(imageId: number | null) {
 </script>
 
 <template>
+  <LoginForm v-if="!isAuthenticated" @login-success="handleLoginSuccess" />
+  <div v-else class="app-content">
   <SelectAndDelete @update-selected-image="updateSelectedImage" />
   <UploadFile />
   <ImageReactions :images="images" :selectedImageId="selectedImage" />
+</div>
 </template>
 <style>
 body {
