@@ -2,16 +2,20 @@ package pdl.backend;
 
 import java.util.List;
 
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
     private final ImageDao imageDao;
+    private final BCryptPasswordEncoder passwordEncoder;
 
-    public AuthController(ImageDao imageDao) {
+    public AuthController(ImageDao imageDao,BCryptPasswordEncoder passwordEncoder) {
         this.imageDao = imageDao;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/login")
@@ -20,25 +24,29 @@ public class AuthController {
             @RequestParam String password) {
         
         try {
-            Integer userId = imageDao.getConn().queryForObject(
-                "SELECT id FROM users WHERE username = ? AND password = ?",
-                new Object[]{username, password},
-                Integer.class
+            // Récupération du hash stocké
+            String storedHash = imageDao.getConn().queryForObject(
+                "SELECT password FROM users WHERE username = ?",
+                new Object[]{username},
+                String.class
             );
 
-            if (userId != null) {
+            if (storedHash != null && passwordEncoder.matches(password, storedHash)) {
                 return ResponseEntity.ok("Connexion réussie");
             }
             return ResponseEntity.status(401).body("Identifiants incorrects");
+        } catch (EmptyResultDataAccessException e) {
+            return ResponseEntity.status(401).body("Identifiants incorrects");
         } catch (Exception e) {
             return ResponseEntity.status(500).body("Erreur serveur");
-        }
-    }
+        }}
 
     @PostMapping("/register")
 public ResponseEntity<String> register(
         @RequestParam String username,
         @RequestParam String password) {
+        
+            String hashedPassword = passwordEncoder.encode(password);
     
     try {
         // Vérification existence utilisateur (version alternative)
@@ -55,7 +63,7 @@ public ResponseEntity<String> register(
         // Insertion
         int rows = imageDao.getConn().update(
             "INSERT INTO users (username, password) VALUES (?, ?)",
-            username, password
+            username, hashedPassword
         );
         
         if (rows == 1) {
