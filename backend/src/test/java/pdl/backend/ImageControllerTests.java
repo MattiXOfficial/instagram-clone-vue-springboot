@@ -31,10 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-
 @SpringBootTest
-//@Import(SecurityConfig.class)
-//@WithMockUser(username = "testuser", roles = {"USER"})
 @AutoConfigureMockMvc
 @TestMethodOrder(OrderAnnotation.class)
 public class ImageControllerTests {
@@ -180,7 +177,7 @@ public void createImageShouldReturnSuccess() throws Exception {
   @Order(10)
   public void getImageReactionsSuccess() throws Exception {
 
-      this.mockMvc.perform(get("/images/1/reactions"))
+      this.mockMvc.perform(get("/images/2/reactions"))
               .andExpect(status().isOk())
               .andExpect(jsonPath("$.id").exists())
               .andExpect(jsonPath("$.name").exists())
@@ -200,7 +197,7 @@ public void createImageShouldReturnSuccess() throws Exception {
   }
 
   @Test
-  @Order(11)   
+  @Order(12)   
   public void addCommentAndLikeToAnImage() throws Exception {
     // add like
     this.mockMvc.perform(get("/images/2/reactions_addlike"))
@@ -212,12 +209,11 @@ public void createImageShouldReturnSuccess() throws Exception {
             .andExpect(status().isOk());
 
     // add comment
-
     Map<String, String> commentData = new HashMap<>();
     commentData.put("comment", "Superbe photo !");
     commentData.put("author", "John Doe");
 
-    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_addcomment")
+    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/2/reactions_addcomment")
     .contentType(MediaType.APPLICATION_JSON)
     .content(objectMapper.writeValueAsString(commentData)))
     .andDo(print())
@@ -225,7 +221,7 @@ public void createImageShouldReturnSuccess() throws Exception {
     .andExpect(content().string("Commentaire ajouté avec succès."));
 
     // remove comment
-    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_removecomment")
+    this.mockMvc.perform(MockMvcRequestBuilders.post("/images/2/reactions_removecomment")
     ).andDo(print())
     .andExpect(status().isOk());
   }
