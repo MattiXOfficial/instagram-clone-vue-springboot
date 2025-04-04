@@ -16,20 +16,18 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 @SpringBootTest
@@ -173,5 +171,38 @@ public void createImageShouldReturnSuccess() throws Exception {
             MockMvcRequestBuilders.multipart("/images").file(multipartFile))
         .andDo(print())
         .andExpect(status().isUnsupportedMediaType());
+  }
+
+/*@Test
+  @Order(10)   
+  public void getReactionsOfImage() throws Exception {
+    this.mockMvc.perform(get("/images/1/reactions"))
+        .andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+  }*/
+
+  @Test
+  @Order(11)   
+  public void addCommentAndLikeToAnImage() throws Exception {
+    // add like
+    this.mockMvc.perform(get("/images/2/reactions_addlike"))
+            .andDo(print())
+            .andExpect(status().isOk());
+    // remove this like
+    this.mockMvc.perform(get("/images/2/reactions_removelike"))
+            .andDo(print())
+            .andExpect(status().isOk());
+
+    // add comment
+    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_addcomment")
+    .content("Superbe photo !"))
+    .andDo(print())
+    .andExpect(status().isOk());
+
+    // remove comment
+    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_removecomment")
+    ).andDo(print())
+    .andExpect(status().isOk());
   }
 }
