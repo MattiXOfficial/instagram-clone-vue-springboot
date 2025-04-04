@@ -5,12 +5,13 @@ import type { Image, Metadata } from '../http-api';
 import Compatibility from './Compatibility.vue';
 import ImageGallery from './ImageGallery.vue';
 
-const emit = defineEmits(['update-selected-image']); // 🔥 Ajout de l'emit
+const emit = defineEmits(['update-selected-image']);
 
 const images = ref<Image[]>([]);
 const selectedImage = ref<number | null>(null);
 const displayedImageUrl = ref('');
 const imageMetadata = ref<Metadata | null>(null);
+const showMetadata = ref(false); // Nouvelle ref pour le toggle
 
 async function loadImages() {
   try {
@@ -22,8 +23,9 @@ async function loadImages() {
 
 function selectImage(imageId: number) {
   selectedImage.value = imageId;
-  emit('update-selected-image', imageId); //  Envoi de l'ID sélectionné à App.vue
+  emit('update-selected-image', imageId); 
   displaySelectedImage();
+  showMetadata.value = false; // Reset le toggle quand on change d'image
 }
 
 function selectFirstImage() {
@@ -55,20 +57,23 @@ async function deleteSelectedImage() {
     } else {
       selectedImage.value = null;
       displayedImageUrl.value = '';
-      emit('update-selected-image', null); // Remet à zéro l'ID dans App.vue
+      emit('update-selected-image', null);
     }
   } catch (error) {
     console.error('Erreur lors de la suppression de l\'image:', error);
   }
 }
 
-async function showImageMetadata() {
-  if (selectedImage.value !== null) {
+async function toggleMetadata() {
+  if (!showMetadata.value && selectedImage.value !== null) {
     try {
       imageMetadata.value = await getMetadataForImage(selectedImage.value);
+      showMetadata.value = true;
     } catch (error) {
       console.error('Erreur lors de la récupération des métadonnées:', error);
     }
+  } else {
+    showMetadata.value = !showMetadata.value;
   }
 }
 
@@ -95,13 +100,19 @@ onMounted(() => {
     <div class="action-buttons">
       <button @click="deleteSelectedImage" class="action-button delete-button">Supprimer</button>
       <button @click="downloadSelectedImage" v-if="displayedImageUrl" class="action-button download-button">Télécharger</button>
-      <button @click="showImageMetadata" class="action-button metadata-button">Métadonnées</button>
+      <button 
+        @click="toggleMetadata" 
+        class="action-button metadata-button"
+        :class="{ 'active': showMetadata }"
+      >
+        {{ showMetadata ? 'Masquer les Métadonnées' : 'Voir les Métadonnées' }}
+      </button>
       <Compatibility :selectedImage="selectedImage" />
     </div>
     <div class="main-image-container">
       <img v-if="displayedImageUrl" :src="displayedImageUrl" class="main-image">
     </div>
-    <div v-if="imageMetadata" class="metadata-display">
+    <div v-if="showMetadata && imageMetadata" class="metadata-display">
       <h3>Informations de l'image :</h3>
       <p><strong>Nom :</strong> {{ imageMetadata.file }}</p>
       <p><strong>Taille :</strong> {{ imageMetadata.size }}</p>
@@ -116,6 +127,28 @@ onMounted(() => {
   </div>
 </template>
 <style scoped>
+/* Supprimez tous les styles en dur et remplacez-les par des variables */
+
+.metadata-button.active {
+  background-color: var(--info-hover);
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+}
+
+.metadata-display {
+  background-color: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .select-and-delete-container {
   display: flex;
   flex-direction: column;
@@ -123,20 +156,25 @@ onMounted(() => {
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
 }
 
 .image-selector {
   width: 200px;
   padding: 8px;
   border-radius: 4px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
   margin-bottom: 10px;
+  background-color: var(--card-bg);
+  color: var(--text-color);
 }
 
 .main-image-container {
   display: flex;
   justify-content: center;
-  background-color: #f8f9fa;
+  background-color: var(--bg-color);
   padding: 20px;
   border-radius: 8px;
 }
@@ -146,11 +184,6 @@ onMounted(() => {
   max-height: 500px;
   object-fit: contain;
   border-radius: 4px;
-}
-.compatibility-container {
-  display: flex;
-  justify-content: flex-start; /* Aligne à gauche */
-  width: 100%;
 }
 
 .action-buttons {
@@ -167,43 +200,42 @@ onMounted(() => {
   cursor: pointer;
   transition: background-color 0.2s;
   font-size: 14px;
+  color: white;
 }
 
 .delete-button {
-  background-color: #dc3545;
-  color: white;
+  background-color: var(--danger-color, #dc3545);
 }
 
 .delete-button:hover {
-  background-color: #c82333;
+  background-color: var(--danger-hover, #c82333);
 }
 
 .download-button {
-  background-color: #28a745;
-  color: white;
+  background-color: var(--success-color, #28a745);
 }
 
 .download-button:hover {
-  background-color: #218838;
+  background-color: var(--success-hover, #218838);
 }
 
 .metadata-button {
-  background-color: #17a2b8;
-  color: white;
+  background-color: var(--info-color, #17a2b8);
 }
 
 .metadata-button:hover {
-  background-color: #138496;
+  background-color: var(--info-hover, #138496);
 }
 
 .metadata-display {
-  background-color: #f8f9fa;
+  background-color: var(--card-bg);
   padding: 15px;
   border-radius: 8px;
   margin-top: 15px;
+  color: var(--text-color);
 }
 
-/* Styles pour la galerie intégrée */
+/* Styles galerie */
 .image-gallery {
   margin-top: 30px;
 }
@@ -221,6 +253,7 @@ onMounted(() => {
   border: 2px solid transparent;
   border-radius: 8px;
   padding: 5px;
+  background-color: var(--card-bg);
 }
 
 .gallery-item:hover {
@@ -228,7 +261,7 @@ onMounted(() => {
 }
 
 .gallery-item.selected {
-  border-color: #007bff;
+  border-color: var(--primary-color);
 }
 
 .thumbnail {
@@ -245,5 +278,6 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-color);
 }
 </style>
