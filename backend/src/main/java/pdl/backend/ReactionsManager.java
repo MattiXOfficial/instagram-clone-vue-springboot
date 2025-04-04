@@ -1,15 +1,13 @@
 package pdl.backend;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -30,6 +28,12 @@ public class ReactionsManager {
    * Remove like from a post.
    */
   public void removeLike(ImageDao imageDao, int id) {
+
+    // Check if the number of like will be under 0.
+    if ((getLikes(imageDao, id) - 1) < 0) {
+      System.out.println("Impossible de dislike une photo qui n'a aucun like.");
+      return;
+    }
     String insertQuery = "UPDATE images_reactions SET likes_count = likes_count - 1 WHERE id = ?";
     imageDao.getConn().update(insertQuery, id);
   }
@@ -52,13 +56,13 @@ public class ReactionsManager {
    * Add comment
    */
 
-  public void addComment(ImageDao imageDao, int id, String comment) {
+  public void addComment(ImageDao imageDao, int id, String comment, String author) {
     String insertQuery = "UPDATE images_reactions " +
-        "SET comments = COALESCE(comments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('author', 'Matthieu', 'text', ?)) "
+        "SET comments = COALESCE(comments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('author', ?, 'text', ?)) "
         +
         "WHERE id = ?";
 
-    imageDao.getConn().update(insertQuery, comment, id);
+    imageDao.getConn().update(insertQuery, author, comment, id);
   }
 
   /*

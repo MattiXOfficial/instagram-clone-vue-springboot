@@ -1,4 +1,15 @@
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
+
+const username = ref('');
+
+onMounted(() => {
+  const storedUsername = localStorage.getItem('username');
+  if (storedUsername) {
+    username.value = storedUsername;
+  }
+});
+
 async function handleLogout() {
   try {
     await fetch('http://localhost:8181/auth/logout', {
@@ -14,9 +25,13 @@ async function handleLogout() {
 </script>
 
 <template>
+    <div v-if="username">
+    Username : {{ username }} 
+  </div>
   <button @click="handleLogout" class="logout-button">
     Déconnexion
   </button>
+
 </template>
 
 <style scoped>
