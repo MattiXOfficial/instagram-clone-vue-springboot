@@ -22,15 +22,17 @@ async function submitAuth() {
       })
     });
 
+    const data = await response.json(); // Modification ici pour lire le JSON
+    
     if (!response.ok) {
-      throw new Error(await response.text());
+      throw new Error(data.error || "Erreur d'authentification");
     }
     
-    message.value = await response.text();
+    message.value = data.message;
     
-    if (response.ok) {
-      localStorage.setItem('simpleAuth', 'true');
-      localStorage.setItem('username', username.value); 
+    if (response.ok && isLogin.value) {
+      localStorage.setItem('simpleAuth', data.authToken); // Stockage du token
+      localStorage.setItem('username', username.value);
       window.location.href = '/';
     }
   } catch (error) {

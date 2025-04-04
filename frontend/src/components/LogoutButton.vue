@@ -11,32 +11,67 @@ onMounted(() => {
 });
 
 async function handleLogout() {
-  try {
-    await fetch('http://localhost:8181/auth/logout', {
-      method: 'POST'
-    })
-    localStorage.removeItem('simpleAuth')
-    // Redirection simple sans router
-    window.location.href = '/login' // Ou vers votre page de login
-  } catch (error) {
-    console.error("Erreur lors de la déconnexion:", error)
+  const token = localStorage.getItem('simpleAuth');
+  const currentUsername = localStorage.getItem('username');
+
+  if (!token || !currentUsername) {
+    cleanAndRedirect();
+    return;
   }
+
+  try {
+    const response = await fetch('http://localhost:8181/auth/logout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        username: currentUsername
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('Échec de la déconnexion côté serveur');
+    }
+
+    cleanAndRedirect();
+  } catch (error) {
+    console.error("Erreur lors de la déconnexion:", error);
+    // En cas d'erreur, on nettoie quand même côté client
+    cleanAndRedirect();
+  }
+}
+
+function cleanAndRedirect() {
+  localStorage.removeItem('simpleAuth');
+  localStorage.removeItem('username');
+  window.location.href = '/login';
 }
 </script>
 
 <template>
-    <div v-if="username">
-    Username : {{ username }} 
+  <div v-if="username" class="user-info">
+    Connecté en tant que : <span class="username">{{ username }}</span>
   </div>
   <button @click="handleLogout" class="logout-button">
     Déconnexion
   </button>
-
 </template>
 
 <style scoped>
+.user-info {
+  margin-right: 1rem;
+  color: var(--text-color);
+}
+
+.username {
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
 .logout-button {
-  background-color: #dc3545;
+  background-color: var(--danger-color);
   color: white;
   border: none;
   padding: 8px 16px;
@@ -46,6 +81,6 @@ async function handleLogout() {
 }
 
 .logout-button:hover {
-  background-color: #c82333;
+  background-color: var(--danger-hover);
 }
 </style>

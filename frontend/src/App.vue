@@ -10,19 +10,39 @@ import LogoutButton from './components/LogoutButton.vue';
 const isAuthenticated = ref(false);
 const darkMode = ref(false); // Nouvel état pour le dark mode
 
-// Vérification basique de l'authentification
-onMounted(() => {
-  isAuthenticated.value = localStorage.getItem('simpleAuth') === 'true';
-  // Charger le thème depuis localStorage si existant
+onMounted(async () => {
+  const token = localStorage.getItem('simpleAuth');
+  const username = localStorage.getItem('username');
+  
+  if (token && username) {
+    try {
+      const response = await fetch(
+        `http://localhost:8181/auth/validate-token?username=${encodeURIComponent(username)}&token=${encodeURIComponent(token)}`
+      );
+      
+      isAuthenticated.value = response.ok;
+      
+      if (!response.ok) {
+        localStorage.removeItem('simpleAuth');
+        localStorage.removeItem('username');
+      }
+    } catch (error) {
+      isAuthenticated.value = false;
+      localStorage.removeItem('simpleAuth');
+      localStorage.removeItem('username');
+    }
+  } else {
+    isAuthenticated.value = false;
+  }
+  
   darkMode.value = localStorage.getItem('darkMode') === 'true';
   updateTheme();
 });
 
 function handleLoginSuccess() {
   isAuthenticated.value = true;
-  localStorage.setItem('simpleAuth', 'true');
+  // Pas besoin de setter 'simpleAuth' ici car c'est déjà fait dans LoginForm.vue
 }
-
 const selectedImage = ref<number | null>(null);
 const images = ref<Image[]>([]);
 
