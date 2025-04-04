@@ -8,11 +8,14 @@ import LoginForm from './components/LoginForm.vue';
 import LogoutButton from './components/LogoutButton.vue';
 
 const isAuthenticated = ref(false);
+const darkMode = ref(false); // Nouvel état pour le dark mode
 
 // Vérification basique de l'authentification
 onMounted(() => {
-  // En production, utiliser un système de session/token
   isAuthenticated.value = localStorage.getItem('simpleAuth') === 'true';
+  // Charger le thème depuis localStorage si existant
+  darkMode.value = localStorage.getItem('darkMode') === 'true';
+  updateTheme();
 });
 
 function handleLoginSuccess() {
@@ -28,24 +31,106 @@ function updateSelectedImage(imageId: number | null) {
   selectedImage.value = imageId;
 }
 
+// Fonction pour basculer entre dark/light mode
+function toggleDarkMode() {
+  darkMode.value = !darkMode.value;
+  localStorage.setItem('darkMode', darkMode.value.toString());
+  updateTheme();
+}
+
+// Applique le thème actuel
+function updateTheme() {
+  if (darkMode.value) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+}
 </script>
 
 <template>
   <LoginForm v-if="!isAuthenticated" @login-success="handleLoginSuccess" />
   <div v-else class="app-content">
-  <LogoutButton/>
-  <SelectAndDelete @update-selected-image="updateSelectedImage" />
-  <UploadFile />
-  <ImageReactions :images="images" :selectedImageId="selectedImage" />
-</div>
+    <div class="header-controls">
+      <LogoutButton />
+      <button @click="toggleDarkMode" class="theme-toggle">
+        {{ darkMode ? '☀️ Light Mode' : '🌙 Dark Mode' }}
+      </button>
+    </div>
+    <SelectAndDelete @update-selected-image="updateSelectedImage" />
+    <UploadFile />
+    <ImageReactions :images="images" :selectedImageId="selectedImage" />
+  </div>
 </template>
+
 <style>
+:root {
+  --bg-color: #f4f4f4;
+  --text-color: #333;
+  --card-bg: white;
+  --border-color: #ccc;
+  --primary-color: #007bff;
+  --primary-hover: #0056b3;
+  --shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  --danger-color: #dc3545;
+  --danger-hover: #c82333;
+  --success-color: #28a745;
+  --success-hover: #218838;
+  --info-color: #17a2b8;
+  --info-hover: #138496;
+}
+
+.dark {
+  --bg-color: #1a1a1a;
+  --text-color: #f0f0f0;
+  --card-bg: #2d2d2d;
+  --border-color: #444;
+  --primary-color: #4a90e2;
+  --primary-hover: #3a7bc8;
+  --shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  --danger-color: #e63946;
+  --danger-hover: #d90429;
+  --success-color: #2a9d8f;
+  --success-hover: #21867a;
+  --info-color: #4cc9f0;
+  --info-hover: #3aa8d8;
+}
+
 body {
   font-family: 'Arial', sans-serif;
-  background-color: #f4f4f4;
+  background-color: var(--bg-color);
   margin: 0;
   padding: 0;
-  color: #333;
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.header-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.theme-toggle {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background-color: var(--primary-hover);
+}
+
+/* Reste de vos styles existants avec les variables CSS */
+.app-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
 }
 
 .css {
@@ -65,7 +150,7 @@ body {
   max-width: 50%;
   height: auto;
   border-radius: 10px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
 }
 
 .button-group {
@@ -76,7 +161,7 @@ body {
 }
 
 button {
-  background-color: #007bff;
+  background-color: var(--primary-color);
   color: white;
   border: none;
   padding: 10px 15px;
@@ -87,23 +172,27 @@ button {
 }
 
 button:hover {
-  background-color: #0056b3;
+  background-color: var(--primary-hover);
 }
 
 select {
   width: 200px;
   padding: 8px;
   border-radius: 4px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
   margin-bottom: 10px;
+  background-color: var(--card-bg);
+  color: var(--text-color);
 }
 
 input[type="number"], input[type="file"] {
   padding: 10px;
   margin: 10px 0;
   border-radius: 5px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
   width: 100%;
+  background-color: var(--card-bg);
+  color: var(--text-color);
 }
 
 /* Styles pour la galerie */
@@ -119,7 +208,7 @@ input[type="number"], input[type="file"] {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 20px;
   padding: 20px;
-  background-color: white;
+  background-color: var(--card-bg);
   border-radius: 10px;
 }
 
@@ -135,25 +224,26 @@ input[type="number"], input[type="file"] {
 
 .gallery-grid img:hover {
   transform: scale(1.05);
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow);
 }
 
 .gallery-grid img.selected-image {
-  border: 3px solid #007bff;
+  border: 3px solid var(--primary-color);
   box-sizing: border-box;
 }
 
 .metadata {
-  background: white;
+  background: var(--card-bg);
   padding: 20px;
   border-radius: 10px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
 }
 
 .container {
   padding: 20px;
   border-radius: 10px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
+  background-color: var(--card-bg);
 }
 
 ul {
@@ -166,10 +256,10 @@ li {
   align-items: center;
   gap: 10px;
   padding: 10px;
-  background: white;
+  background: var(--card-bg);
   border-radius: 5px;
   margin-bottom: 10px;
-  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
 }
 
 img {
