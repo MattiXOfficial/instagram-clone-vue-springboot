@@ -194,9 +194,9 @@ public class ImageController {
   public ResponseEntity<?> addComment(@RequestBody Map<String, String> body,
       @PathVariable("id") int id) throws IOException {
 
-    String comment = body.get("comment"); // Récupère le commentaire du body
+    String comment = body.get("comment"); // commentaire du body
 
-    imageDao.getReactionsManager().addComment(imageDao, id, comment); // Ajoute le commentaire à l'image
+    imageDao.getReactionsManager().addComment(imageDao, id, comment); // add commentaire à l'image
 
     return ResponseEntity.status(HttpStatus.CREATED)
         .body("Commentaire ajouté avec succès.");
@@ -204,12 +204,15 @@ public class ImageController {
 
   // remove comment
   @RequestMapping(value = "/images/{id}/reactions_removecomment", method = RequestMethod.POST)
-  public ResponseEntity<?> removeCommEntity(@RequestParam("comment") String comment,
-      @PathVariable("id") int id)
-      throws IOException {
-
-    return ResponseEntity.status(HttpStatus.CREATED)
-        .body("Image ajoutée avec succès.");
+  public ResponseEntity<?> removeAllComments(
+      @PathVariable("id") int id) {
+    boolean removed = imageDao.getReactionsManager().removeAllComments(imageDao, id);
+    if (removed) {
+      return ResponseEntity.ok("Tous les commentaires ont été supprimés avec succès.");
+    } else {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND)
+          .body("Aucun commentaire trouvé pour l'image spécifiée.");
+    }
   }
 
   // besoin 9

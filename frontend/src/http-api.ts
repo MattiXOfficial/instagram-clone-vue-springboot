@@ -1,5 +1,3 @@
-// src/http-api.ts
-
 import axios from 'axios';
 
 // Type
@@ -7,6 +5,7 @@ export interface Image {
     id: number;
     name: string;
 }
+
 export interface Props {
     images: Image[];
     selectedImageId?: number | null;
@@ -17,21 +16,19 @@ export interface Data {
 }
 
 export interface Metadata {
-
-    file: string;   // Nom du fichier
-    id: string;       // id img
-    size: string;   // Taille de l'image (par exemple : "1200x675")
-    format: string; // Format de l'image (par exemple : "jpg")
+    file: string;
+    id: string;
+    size: string;
+    format: string;
 }
+
 export interface Comment {
-    id: number;
     author: string;
     text: string;
 }
 
-
 // Fonction pour récupérer toutes les images
-export async function getImages(): Promise<Image[]> { //promise image car async function
+export async function getImages(): Promise<Image[]> {
     try {
         const response = await axios.get('/images');
         return response.data;
@@ -50,14 +47,14 @@ export async function getimgfordisplay(imageId: number): Promise<Blob> {
         throw error;
     }
 }
+
 export async function deleteImageFromServer(imageId: number) {
     try {
         const response = await axios.delete(`/images/${imageId}`);
         return response;
     } catch (error: any) {
         if (error.response) {
-            // si code erreur
-            console.error('probleme serv : ', error.response.status);
+            console.error('problème serveur : ', error.response.status);
             console.error('data : ', error.response.data);
         } else {
             console.error('erreur deleteImageFromServer', error);
@@ -65,6 +62,7 @@ export async function deleteImageFromServer(imageId: number) {
         throw error;
     }
 }
+
 export async function getSimilarImages(imageId: number, number: number, descriptor: string): Promise<Image[]> {
     try {
         const response = await axios.get(`/images/${imageId}/similar`, {
@@ -77,11 +75,10 @@ export async function getSimilarImages(imageId: number, number: number, descript
     }
 }
 
-
 export async function getMetadataForImage(imageId: number): Promise<Metadata | null> {
     try {
         const response = await axios.get('/images');
-        const image = response.data.find((img: { id: number }) => img.id === imageId);  // Filtrer l'image par ID
+        const image = response.data.find((img: { id: number }) => img.id === imageId);
 
         if (image) {
             return {
@@ -104,48 +101,35 @@ export async function getImageLikes(imageId: number): Promise<number> {
         const response = await axios.get(`/images/${imageId}/reactions`);
         console.log("Réponse du serveur pour getImageLikes :", response.data);
 
-        if (Array.isArray(response.data) && response.data.length > 0) {
-            return response.data[0].likes_count;
-        }
-        return 0;
+        return response.data.likes_count || 0;
     } catch (error) {
         console.error("Erreur getImageLikes : ", error);
         return 0;
     }
 }
 
-
 export async function getImageComment(imageId: number): Promise<Comment[]> {
     try {
         const response = await axios.get(`/images/${imageId}/reactions`);
         console.log("Réponse du serveur pour getImageComment :", response.data);
 
-        if (Array.isArray(response.data) && response.data.length > 0) {
-            // On extrait les commentaires du tableau de la réponse et on les renvoie
-            return response.data[0].comments || [];  // Renvoie un tableau vide si `comments` est vide ou non défini
-        }
-        return [];  // Si aucun commentaire n'est trouvé
+        return response.data.comments || [];  // Renvoie un tableau vide si `comments` est vide ou non défini
     } catch (error) {
         console.error("Erreur getImageComment : ", error);
         return [];  // En cas d'erreur, on renvoie un tableau vide
     }
 }
 
-
-
-
-
 export async function addLike(imageId: number) {
     try {
         const response = await axios.get(`/images/${imageId}/reactions_addlike`);
-        console.log("rep apres ajout de like :", response.data);
+        console.log("rep après ajout de like :", response.data);
         return response.data;
     } catch (error) {
         console.error("Erreur addLike : ", error);
         throw error;
     }
 }
-
 
 export async function removeLike(imageId: number) {
     try {
@@ -156,3 +140,16 @@ export async function removeLike(imageId: number) {
         throw error;
     }
 }
+
+export async function removeAllComments(imageId: number) {
+    try {
+        const response = await axios.post(`/images/${imageId}/reactions_removecomment`);
+        console.log("Réponse serveur :", response.data);
+        return response.data;  // Retourne la réponse pour une gestion ultérieure dans le composant
+    } catch (error) {
+        console.error("Erreur suppression commentaires :", error);
+        throw error;  // En cas d'erreur, relance l'erreur pour gestion dans le composant
+    }
+}
+
+
