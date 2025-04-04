@@ -6,7 +6,6 @@ const username = ref('');
 const password = ref('');
 const isLogin = ref(true);
 const message = ref('');
-
 async function submitAuth() {
   const endpoint = isLogin.value ? '/auth/login' : '/auth/register';
   
@@ -22,22 +21,28 @@ async function submitAuth() {
       })
     });
 
+    const data = await response.json(); // Essaye toujours de parser en JSON
+    
     if (!response.ok) {
-      throw new Error(await response.text());
+      throw new Error(data.error || data.message || "Erreur inconnue");
     }
     
-    message.value = await response.text();
+    // Gestion réussite
+    message.value = data.message;
     
-    if (response.ok) {
-      localStorage.setItem('simpleAuth', 'true');
-      localStorage.setItem('username', username.value); 
+    if (isLogin.value && response.ok) {
+      localStorage.setItem('simpleAuth', data.authToken || 'true');
+      localStorage.setItem('username', username.value);
       window.location.href = '/';
     }
   } catch (error) {
-    if (error instanceof Error) {
+    if (error instanceof SyntaxError) {
+      // Si le parse JSON échoue, c'est que le backend a renvoyé du texte brut
+      message.value = "Erreur de format - le serveur a répondu avec du texte brut";
+    } else if (error instanceof Error) {
       message.value = error.message;
     } else {
-      message.value = "Erreur de connexion inconnue";
+      message.value = "Erreur inconnue";
     }
   }
 }
