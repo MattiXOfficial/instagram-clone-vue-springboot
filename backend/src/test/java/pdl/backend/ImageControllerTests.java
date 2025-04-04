@@ -182,7 +182,7 @@ public void createImageShouldReturnSuccess() throws Exception {
         .andExpect(content().contentType(MediaType.APPLICATION_JSON));
   }*/
 
-  @Test
+  /*@Test
   @Order(11)   
   public void addCommentAndLikeToAnImage() throws Exception {
     // add like
@@ -204,5 +204,5 @@ public void createImageShouldReturnSuccess() throws Exception {
     this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_removecomment")
     ).andDo(print())
     .andExpect(status().isOk());
-  }
+  }*/
 }

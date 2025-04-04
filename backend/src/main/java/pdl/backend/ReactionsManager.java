@@ -1,15 +1,13 @@
 package pdl.backend;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -30,6 +28,14 @@ public class ReactionsManager {
    * Remove like from a post.
    */
   public void removeLike(ImageDao imageDao, int id) {
+
+    // Check if the number of like will be under 0.
+    String checkingQuery = "SELECT likes_count FROM images_reactions WHERE id = ?";
+    int likes = imageDao.getConn().queryForObject(checkingQuery, Integer.class);
+    if ((likes - 1) < 0) {
+      System.out.println("Impossible de dislike une photo qui n'a aucun like.");
+      return;
+    }
     String insertQuery = "UPDATE images_reactions SET likes_count = likes_count - 1 WHERE id = ?";
     imageDao.getConn().update(insertQuery, id);
   }
