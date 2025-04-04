@@ -44,7 +44,9 @@ public class ImageDao implements Dao<Image>, InitializingBean {
     jdbcTemplate.execute("DROP TABLE IF EXISTS image_descriptors");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images_reactions");
     jdbcTemplate.execute("DROP TABLE IF EXISTS images");
-
+    //a decommenter si on veut suppr tt les users à chaque demarrage
+    //jdbcTemplate.execute("DROP TABLE IF EXISTS users");
+    
     // Create an instance of the reactions system for code clarity.
     reactionsManager = new ReactionsManager();
 
