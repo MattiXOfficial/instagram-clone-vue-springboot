@@ -52,13 +52,13 @@ public class ReactionsManager {
    * Add comment
    */
 
-  public void addComment(ImageDao imageDao, int id, String comment) {
+  public void addComment(ImageDao imageDao, int id, String comment, String author) {
     String insertQuery = "UPDATE images_reactions " +
-        "SET comments = COALESCE(comments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('author', 'Matthieu', 'text', ?)) "
+        "SET comments = COALESCE(comments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('author', ?, 'text', ?)) "
         +
         "WHERE id = ?";
 
-    imageDao.getConn().update(insertQuery, comment, id);
+    imageDao.getConn().update(insertQuery, author, comment, id);
   }
 
   /*

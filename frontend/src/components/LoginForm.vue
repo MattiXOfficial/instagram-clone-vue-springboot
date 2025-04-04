@@ -30,6 +30,7 @@ async function submitAuth() {
     
     if (response.ok) {
       localStorage.setItem('simpleAuth', 'true');
+      localStorage.setItem('username', username.value); 
       window.location.href = '/';
     }
   } catch (error) {

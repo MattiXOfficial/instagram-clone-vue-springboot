@@ -195,8 +195,14 @@ public class ImageController {
       @PathVariable("id") int id) throws IOException {
 
     String comment = body.get("comment"); // commentaire du body
+    String author = body.get("author"); // auteur du commentaire
 
-    imageDao.getReactionsManager().addComment(imageDao, id, comment); // add commentaire à l'image
+    if (comment == null || author == null) {
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+          .body("Le commentaire et l'auteur sont requis.");
+    }
+
+    imageDao.getReactionsManager().addComment(imageDao, id, comment, author);
 
     return ResponseEntity.status(HttpStatus.CREATED)
         .body("Commentaire ajouté avec succès.");

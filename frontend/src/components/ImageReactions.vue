@@ -80,18 +80,29 @@ async function submitComment() {
     return;
   }
 
+  // Récupération du nom d'utilisateur depuis le localStorage
+  const author = localStorage.getItem('username');
+  
+  if (!author) {
+    console.error("Auteur non trouvé dans le localStorage");
+    return;
+  }
+
   try {
     const response = await axios.post(
       `/images/${props.selectedImageId}/reactions_addcomment`, 
-      { comment: newComment.value },  // envoit du comment dans le body de la requete en json
+      { 
+        comment: newComment.value,
+        author: author // ajout de l'auteur dans le body de la requête
+      },
       {
-        headers: { 'Content-Type': 'application/json' } // use application/json
+        headers: { 'Content-Type': 'application/json' }
       }
     );
 
     console.log("Réponse serveur :", response.data);
     newComment.value = "";
-    await loadComments();  // reload commentaires sinon pas upate
+    await loadComments();  // recharge les commentaires
   } catch (error) {
     console.error("Erreur ajout de commentaire :", error);
   }
