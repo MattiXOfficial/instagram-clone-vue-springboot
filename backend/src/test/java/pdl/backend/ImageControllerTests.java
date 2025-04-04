@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -175,14 +176,28 @@ public void createImageShouldReturnSuccess() throws Exception {
         .andExpect(status().isUnsupportedMediaType());
   }
 
-/*@Test
-  @Order(10)   
-  public void getReactionsOfImage() throws Exception {
-    this.mockMvc.perform(get("/images/1/reactions"))
-        .andDo(print())
-        .andExpect(status().isOk())
-        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
-  }*/
+  @Test
+  @Order(10)
+  public void getImageReactionsSuccess() throws Exception {
+
+      this.mockMvc.perform(get("/images/1/reactions"))
+              .andExpect(status().isOk())
+              .andExpect(jsonPath("$.id").exists())
+              .andExpect(jsonPath("$.name").exists())
+              .andExpect(jsonPath("$.likes_count").exists())
+              .andExpect(jsonPath("$.comments").isArray());
+  }
+
+  @Test
+  @Order(11)
+  public void getImageReactionsImageNotFound() throws Exception {
+
+      int invalidImageId = 99999;
+
+      this.mockMvc.perform(get("/images/" + invalidImageId + "/reactions"))
+              .andExpect(status().isNotFound()) 
+              .andExpect(jsonPath("$.error").value("Image not found"));
+  }
 
   @Test
   @Order(11)   
