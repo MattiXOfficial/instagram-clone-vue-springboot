@@ -15,7 +15,6 @@ import java.util.regex.Pattern;
 
 @Configuration
 public class RedirectConfiguration {
-
     @Bean
     public FilterRegistrationBean<OncePerRequestFilter> spaRedirectFiler() {
         FilterRegistrationBean<OncePerRequestFilter> registration = new FilterRegistrationBean<>();
@@ -28,17 +27,14 @@ public class RedirectConfiguration {
 
     private OncePerRequestFilter createRedirectFilter() {
         return new OncePerRequestFilter() {
-            // Forwards all routes except '/index.html', '/200.html', '/favicon.ico',
-            // '/sw.js' '/images/', '/images/**'
-            private final String REGEX = "(?!/actuator|/images|/_nuxt|/static|/index\\.html|/200\\.html|/favicon\\.ico|/sw\\.js).*$";
+            // Modifiez la regex pour exclure /auth des redirections
+            private final String REGEX = "(?!/actuator|/auth|/images|/_nuxt|/static|/index\\.html|/200\\.html|/favicon\\.ico|/sw\\.js).*$";
             private Pattern pattern = Pattern.compile(REGEX);
 
             @Override
             protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
                     throws ServletException, IOException {
                 if (pattern.matcher(req.getRequestURI()).matches() && !req.getRequestURI().equals("/")) {
-                    // Delegate/Forward to `/` if `pattern` matches and it is not `/`
-                    // Required for the history mode in frontend routing
                     RequestDispatcher rd = req.getRequestDispatcher("/");
                     rd.forward(req, res);
                 } else {

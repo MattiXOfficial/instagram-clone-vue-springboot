@@ -22,7 +22,11 @@ async function loadImages() {
 
 function selectImage(imageId: number) {
   selectedImage.value = imageId;
+<<<<<<< HEAD
   emit('update-selected-image', imageId); 
+=======
+  emit('update-selected-image', imageId); //  Envoi de l'ID sélectionné à App.vue
+>>>>>>> 3fd442cd0f45432e529d531165012da5b0bffcb6
   displaySelectedImage();
 }
 
@@ -55,7 +59,11 @@ async function deleteSelectedImage() {
     } else {
       selectedImage.value = null;
       displayedImageUrl.value = '';
+<<<<<<< HEAD
       emit('update-selected-image', null); 
+=======
+      emit('update-selected-image', null); // Remet à zéro l'ID dans App.vue
+>>>>>>> 3fd442cd0f45432e529d531165012da5b0bffcb6
     }
   } catch (error) {
     console.error('Erreur lors de la suppression de l\'image:', error);
