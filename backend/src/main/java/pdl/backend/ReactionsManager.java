@@ -2,11 +2,15 @@ package pdl.backend;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import java.util.UUID;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class ReactionsManager {
@@ -47,6 +51,7 @@ public class ReactionsManager {
   /*
    * Add comment
    */
+
   public void addComment(ImageDao imageDao, int id, String comment) {
     String insertQuery = "UPDATE images_reactions " +
         "SET comments = COALESCE(comments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('author', 'Matthieu', 'text', ?)) "
@@ -60,29 +65,39 @@ public class ReactionsManager {
    * Get the comments of a post.
    */
 
-  @SuppressWarnings("unchecked")
   public List<Map<String, Object>> getComments(ImageDao imageDao, int imageId) {
-    String sql = "SELECT comments FROM images_reactions WHERE id = ?";
-    List<Map<String, Object>> result = imageDao.getConn().queryForList(sql, imageId);
+    String sql = "SELECT comments::text FROM images_reactions WHERE id = ?";
+    JdbcTemplate jdbcTemplate = imageDao.getConn();
+    ObjectMapper mapper = new ObjectMapper();
 
-    // Vérification de l'existence des commentaires
-    if (!result.isEmpty()) {
-      Map<String, Object> commentsData = result.get(0);
-      String commentsJson = (String) commentsData.get("comments");
+    List<Map<String, Object>> results = new ArrayList<>();
 
-      // On suppose que la colonne 'comments' est de type JSONB et qu'on l'a sous
-      // forme de texte
-      try {
-        ObjectMapper objectMapper = new ObjectMapper();
-        List<Map<String, Object>> commentsList = objectMapper.readValue(commentsJson, List.class);
-        return commentsList;
-      } catch (IOException e) {
-        e.printStackTrace();
-        return new ArrayList<>();
-      }
+    try {
+      String json = jdbcTemplate.queryForObject(sql, String.class, imageId);
+      JsonNode commentsNode = mapper.readTree(json);
+
+      commentsNode.forEach(commentNode -> {
+        Map<String, Object> comment = new HashMap<>();
+        comment.put("author", commentNode.path("author").asText("Inconnu"));
+        comment.put("text", commentNode.path("text").asText("Aucun texte"));
+        results.add(comment);
+      });
+
+    } catch (Exception e) {
+      // Fallback si erreur
+      Map<String, Object> errorComment = new HashMap<>();
+      errorComment.put("author", "Système");
+      errorComment.put("text", "Erreur de chargement");
+      results.add(errorComment);
     }
 
-    return new ArrayList<>();
+    return results;
+  }
+
+  public boolean removeAllComments(ImageDao imageDao, int imageId) {
+    String updateQuery = "UPDATE images_reactions SET comments = '[]'::jsonb WHERE id = ?";
+    int rowsAffected = imageDao.getConn().update(updateQuery, imageId);
+    return rowsAffected > 0;
   }
 
 }
