@@ -8,20 +8,25 @@
   <div class="commentaire-container">
     <p><strong>Commentaires : </strong></p>
     <ul>
-      <li v-for="comment in comments" :key="comment.id">{{ comment.author }} : {{ comment.text }}</li>
+      <li v-for="comment in comments" >{{ comment.author }} : {{ comment.text }}</li>
     </ul>
 
     <div class="comment-input">
       <input v-model="newComment" placeholder="Ajouter un commentaire..." />
       <button @click="submitComment" class="submit-comment-button">Envoyer</button>
     </div>
+    
+    <button @click="removeAllCommentsFromImage" class="remove-comments-button">
+    Supprimer tous les commentaires
+  </button>
   </div>
 </template>
+
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import axios from 'axios';
-import { getImageLikes, addLike, removeLike, getImageComment} from '../http-api';
+import { getImageLikes, addLike, removeLike, getImageComment,removeAllComments} from '../http-api';
 import type { Comment } from '../http-api';
 
 
@@ -52,12 +57,11 @@ async function loadComments() {
     try {
       const response = await getImageComment(props.selectedImageId);
       
-      // Vérification et extraction correcte des commentaires
+
       if (Array.isArray(response)) {
         comments.value = response.map(comment => ({
-          id: comment.id,
-          author: comment.author || "Inconnu",  // Si `author` est manquant
-          text: comment.text || ""  // Si `text` est manquant
+          author: comment.author || "Inconnu",  // si pas d'auteur
+          text: comment.text || "Pas de commentaires sur cette photo"  // si pas de commentaire
         }));
       } else {
         comments.value = [];
@@ -65,33 +69,43 @@ async function loadComments() {
 
     } catch (error) {
       console.error("Erreur chargement des commentaires :", error);
-      comments.value = []; // Assurer une valeur par défaut en cas d'erreur
+      comments.value = []; // pour eviter un crash
     }
   }
 }
 
-// Ajouter un commentaire avec FormData
+// commentaires en JSON
 async function submitComment() {
   if (!newComment.value.trim() || props.selectedImageId === null || props.selectedImageId === undefined) {
     return;
   }
 
   try {
-    let formData = new FormData();
-    formData.append("comment", newComment.value);
-
-    console.log("Données envoyées :", formData.get("comment")); // Vérifie le contenu avant envoi
-
-    await axios.post(`/images/${props.selectedImageId}/reactions_addcomment`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
+    const response = await axios.post(
+      `/images/${props.selectedImageId}/reactions_addcomment`, 
+      { comment: newComment.value },  // envoit du comment dans le body de la requete en json
+      {
+        headers: { 'Content-Type': 'application/json' } // use application/json
       }
-    });
+    );
 
+    console.log("Réponse serveur :", response.data);
     newComment.value = "";
-    await loadComments();
+    await loadComments();  // reload commentaires sinon pas upate
   } catch (error) {
     console.error("Erreur ajout de commentaire :", error);
+  }
+}
+
+async function removeAllCommentsFromImage() {
+  if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
+    try {
+      const response = await removeAllComments(props.selectedImageId);  // Appel de la fonction dans http-api.ts
+      console.log(response);  // Affiche la réponse serveur si besoin
+      comments.value = [];  // Efface les commentaires côté frontend après suppression
+    } catch (error) {
+      console.error("Erreur suppression des commentaires :", error);
+    }
   }
 }
 

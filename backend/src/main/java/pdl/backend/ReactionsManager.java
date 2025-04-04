@@ -1,15 +1,24 @@
 package pdl.backend;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import java.util.UUID;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class ReactionsManager {
 
-  public ReactionsManager() {}
+  public ReactionsManager() {
+  }
 
-   /*
+  /*
    * Add like to a post.
    */
   public void addLike(ImageDao imageDao, int id) {
@@ -18,8 +27,8 @@ public class ReactionsManager {
   }
 
   /*
-  * Remove like from a post. 
-  */
+   * Remove like from a post.
+   */
   public void removeLike(ImageDao imageDao, int id) {
     String insertQuery = "UPDATE images_reactions SET likes_count = likes_count - 1 WHERE id = ?";
     imageDao.getConn().update(insertQuery, id);
@@ -42,9 +51,14 @@ public class ReactionsManager {
   /*
    * Add comment
    */
-  public void addComment(ImageDao imageDao, int id, String comment, String author) {
-    String insertQuery = "UPDATE images_reactions SET comments = comments || jsonb_build_object('author', ?, 'text', ?) WHERE id = ?";
-    imageDao.getConn().update(insertQuery, id);
+
+  public void addComment(ImageDao imageDao, int id, String comment) {
+    String insertQuery = "UPDATE images_reactions " +
+        "SET comments = COALESCE(comments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('author', 'Matthieu', 'text', ?)) "
+        +
+        "WHERE id = ?";
+
+    imageDao.getConn().update(insertQuery, comment, id);
   }
 
   /*
@@ -52,7 +66,38 @@ public class ReactionsManager {
    */
 
   public List<Map<String, Object>> getComments(ImageDao imageDao, int imageId) {
-    String sql = "SELECT comments FROM images_reactions WHERE image_id = ?";
-    return imageDao.getConn().queryForList(sql, imageId);
+    String sql = "SELECT comments::text FROM images_reactions WHERE id = ?";
+    JdbcTemplate jdbcTemplate = imageDao.getConn();
+    ObjectMapper mapper = new ObjectMapper();
+
+    List<Map<String, Object>> results = new ArrayList<>();
+
+    try {
+      String json = jdbcTemplate.queryForObject(sql, String.class, imageId);
+      JsonNode commentsNode = mapper.readTree(json);
+
+      commentsNode.forEach(commentNode -> {
+        Map<String, Object> comment = new HashMap<>();
+        comment.put("author", commentNode.path("author").asText("Inconnu"));
+        comment.put("text", commentNode.path("text").asText("Aucun texte"));
+        results.add(comment);
+      });
+
+    } catch (Exception e) {
+      // Fallback si erreur
+      Map<String, Object> errorComment = new HashMap<>();
+      errorComment.put("author", "Système");
+      errorComment.put("text", "Erreur de chargement");
+      results.add(errorComment);
+    }
+
+    return results;
   }
+
+  public boolean removeAllComments(ImageDao imageDao, int imageId) {
+    String updateQuery = "UPDATE images_reactions SET comments = '[]'::jsonb WHERE id = ?";
+    int rowsAffected = imageDao.getConn().update(updateQuery, imageId);
+    return rowsAffected > 0;
+  }
+
 }

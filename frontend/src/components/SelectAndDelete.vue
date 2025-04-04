@@ -5,7 +5,7 @@ import type { Image, Metadata } from '../http-api';
 import Compatibility from './Compatibility.vue';
 import ImageGallery from './ImageGallery.vue';
 
-const emit = defineEmits(['update-selected-image']); // 🔥 Ajout de l'emit
+const emit = defineEmits(['update-selected-image']);
 
 const images = ref<Image[]>([]);
 const selectedImage = ref<number | null>(null);
@@ -22,7 +22,7 @@ async function loadImages() {
 
 function selectImage(imageId: number) {
   selectedImage.value = imageId;
-  emit('update-selected-image', imageId); //  Envoi de l'ID sélectionné à App.vue
+  emit('update-selected-image', imageId); 
   displaySelectedImage();
 }
 
@@ -149,7 +149,7 @@ onMounted(() => {
 }
 .compatibility-container {
   display: flex;
-  justify-content: flex-start; /* Aligne à gauche */
+  justify-content: flex-start;
   width: 100%;
 }
 
@@ -203,7 +203,7 @@ onMounted(() => {
   margin-top: 15px;
 }
 
-/* Styles pour la galerie intégrée */
+/* style galerie*/
 .image-gallery {
   margin-top: 30px;
 }
