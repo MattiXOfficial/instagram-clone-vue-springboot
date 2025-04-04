@@ -203,7 +203,7 @@ public class ImageController {
 
     imageDao.getReactionsManager().addComment(imageDao, id, comment, author);
 
-    return ResponseEntity.status(HttpStatus.CREATED)
+    return ResponseEntity.status(HttpStatus.OK)
         .body("Commentaire ajouté avec succès.");
   }
 

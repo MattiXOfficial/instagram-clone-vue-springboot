@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -38,6 +39,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class ImageControllerTests {
 
   @Autowired private MockMvc mockMvc;
+  @Autowired private ObjectMapper objectMapper;
 
   @BeforeAll
   public static void reset() {
@@ -182,7 +184,7 @@ public void createImageShouldReturnSuccess() throws Exception {
         .andExpect(content().contentType(MediaType.APPLICATION_JSON));
   }*/
 
-  /*@Test
+  @Test
   @Order(11)   
   public void addCommentAndLikeToAnImage() throws Exception {
     // add like
@@ -195,14 +197,21 @@ public void createImageShouldReturnSuccess() throws Exception {
             .andExpect(status().isOk());
 
     // add comment
+
+    Map<String, String> commentData = new HashMap<>();
+    commentData.put("comment", "Superbe photo !");
+    commentData.put("author", "John Doe");
+
     this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_addcomment")
-    .content("Superbe photo !"))
+    .contentType(MediaType.APPLICATION_JSON)
+    .content(objectMapper.writeValueAsString(commentData)))
     .andDo(print())
-    .andExpect(status().isOk());
+    .andExpect(status().isOk())
+    .andExpect(content().string("Commentaire ajouté avec succès."));
 
     // remove comment
     this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_removecomment")
     ).andDo(print())
     .andExpect(status().isOk());
-  }*/
+  }
 }

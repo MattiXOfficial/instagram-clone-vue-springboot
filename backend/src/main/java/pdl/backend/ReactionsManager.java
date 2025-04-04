@@ -103,5 +103,4 @@ public class ReactionsManager {
     int rowsAffected = imageDao.getConn().update(updateQuery, imageId);
     return rowsAffected > 0;
   }
-
 }
