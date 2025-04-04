@@ -94,36 +94,41 @@ public ResponseEntity<?> validateToken(
     return ResponseEntity.status(401).build();
 }
 
-    @PostMapping("/register")
-    public ResponseEntity<String> register(
-            @RequestParam String username,
-            @RequestParam String password) {
+@PostMapping("/register")
+public ResponseEntity<Map<String, String>> register( // Changez le retour en Map
+        @RequestParam String username,
+        @RequestParam String password) {
 
-        String hashedPassword = passwordEncoder.encode(password);
+    String hashedPassword = passwordEncoder.encode(password);
+    Map<String, String> response = new HashMap<>();
 
-        try {
-            // Vérification existence utilisateur (version alternative)
-            List<Integer> results = imageDao.getConn().query(
-                    "SELECT 1 FROM users WHERE username = ?",
-                    new Object[] { username },
-                    (rs, rowNum) -> rs.getInt(1));
+    try {
+        // Vérification existence utilisateur
+        List<Integer> results = imageDao.getConn().query(
+                "SELECT 1 FROM users WHERE username = ?",
+                new Object[] { username },
+                (rs, rowNum) -> rs.getInt(1));
 
-            if (!results.isEmpty()) {
-                return ResponseEntity.badRequest().body("Nom d'utilisateur déjà pris");
-            }
-
-            // Insertion
-            int rows = imageDao.getConn().update(
-                    "INSERT INTO users (username, password) VALUES (?, ?)",
-                    username, hashedPassword);
-
-            if (rows == 1) {
-                return ResponseEntity.ok("Utilisateur créé avec succès");
-            } else {
-                return ResponseEntity.badRequest().body("Échec de la création");
-            }
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erreur lors de la création: " + e.getMessage());
+        if (!results.isEmpty()) {
+            response.put("error", "Nom d'utilisateur déjà pris");
+            return ResponseEntity.badRequest().body(response);
         }
+
+        // Insertion
+        int rows = imageDao.getConn().update(
+                "INSERT INTO users (username, password) VALUES (?, ?)",
+                username, hashedPassword);
+
+        if (rows == 1) {
+            response.put("message", "Utilisateur créé avec succès");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("error", "Échec de la création");
+            return ResponseEntity.badRequest().body(response);
+        }
+    } catch (Exception e) {
+        response.put("error", "Erreur lors de la création: " + e.getMessage());
+        return ResponseEntity.badRequest().body(response);
     }
+}
 }
