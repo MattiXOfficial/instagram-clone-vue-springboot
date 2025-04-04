@@ -64,12 +64,10 @@ watch(() => props.selectedImage, () => {
         <option value="histogram_3d">Histogram 3D</option>
       </select>
 
-      
-
       <div v-if="isLoading">Chargement...</div>
       <ul v-else>
         <li v-for="image in similarImages" :key="image.id">
-          <img :src="`/images/${image.id}`" :alt="image.name" width="100">
+          <img :src="`/images/${image.id}`" :alt="image.name">
           <p><strong>{{ image.name }}</strong> ({{ image.size }}, {{ image.format }})</p>
           <p>Score de similarité : <strong>{{ image.score }}</strong></p>
         </li>
@@ -78,39 +76,27 @@ watch(() => props.selectedImage, () => {
   </div>
 </template>
 
-<style scoped>
-.toggle-button {
-  padding: 8px 16px;
-  background-color: var(--primary-color);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.toggle-button:hover {
-  background-color: var(--primary-hover);
-}
-
-.similar-images-section input[type="number"] {
-  width: 60px;
-  padding: 4px;
-  text-align: center;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-}
-
-
-.similar-images-section ul {
-  list-style: none;
-  padding: 0;
+<style>
+.similar-images-section {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: nowrap;  /* Pas de retour à la ligne, tout sur une ligne */
+  overflow-x: auto;  /* Permet le défilement horizontal */
+  gap: 10px;
+  padding: 10px 0;
 }
 
 .similar-images-section li {
-  margin: 10px 0;
-  padding: 10px;
-  background-color: var(--card-bg);
-  border-radius: 4px;
+  list-style: none;
+  display: inline-block;
+  text-align: center;
 }
+
+.similar-images-section img {
+  width: 100px;  /* Largeur des images similaires */
+  height: 100px;  /* Hauteur des images similaires */
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 </style>

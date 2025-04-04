@@ -1,14 +1,21 @@
 <template>
   <div class="reactions-container">
-    <p><strong>Likes :</strong> {{ likesCount }}</p>
-    <button @click="likeImage" class="like-button">👍</button>
-    <button @click="dislikeImage" class="dislike-button">👎</button>
+    <div class="like-section">
+      <button 
+        @click="toggleLike" 
+        class="heart-button"
+        :class="{ liked: isLiked }"
+      >
+        {{ isLiked ? '❤️' : '🤍' }}
+      </button>
+      <span class="like-count">{{ likesCount }}</span>
+    </div>
   </div>
 
   <div class="commentaire-container">
     <p><strong>Commentaires : </strong></p>
     <ul>
-      <li v-for="comment in comments">{{ comment.author }} : {{ comment.text }}</li>
+      <li v-for="comment in comments" class="comment-item">{{ comment.author }} : {{ comment.text }}</li>
     </ul>
 
     <div class="comment-input">
@@ -22,13 +29,11 @@
   </div>
 </template>
 
-
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import axios from 'axios';
-import { getImageLikes, addLike, removeLike, getImageComment,removeAllComments} from '../http-api';
+import { getImageLikes, addLike, removeLike, getImageComment, removeAllComments } from '../http-api';
 import type { Comment } from '../http-api';
-
 
 const props = defineProps<{
   images: { id: number; name: string }[];
@@ -37,10 +42,9 @@ const props = defineProps<{
 
 const likesCount = ref<number>(0);
 const comments = ref<Comment[]>([]);
-
 const newComment = ref<string>("");
+const isLiked = ref<boolean>(false);
 
-// Charger les likes
 async function loadLikes() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
     try {
@@ -51,58 +55,65 @@ async function loadLikes() {
   }
 }
 
-// Charger les commentaires
+async function toggleLike() {
+  if (props.selectedImageId === null || props.selectedImageId === undefined) return;
+  
+  try {
+    if (isLiked.value) {
+      await removeLike(props.selectedImageId);
+    } else {
+      await addLike(props.selectedImageId);
+    }
+    await loadLikes();
+  } catch (error) {
+    console.error("Erreur like/dislike:", error);
+  }
+}
+
 async function loadComments() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
     try {
       const response = await getImageComment(props.selectedImageId);
       
-
       if (Array.isArray(response)) {
         comments.value = response.map(comment => ({
-          author: comment.author || "Inconnu",  // si pas d'auteur
-          text: comment.text || "Pas de commentaires sur cette photo"  // si pas de commentaire
+          author: comment.author || "Inconnu",
+          text: comment.text || "Pas de commentaires sur cette photo"
         }));
       } else {
         comments.value = [];
       }
-
     } catch (error) {
       console.error("Erreur chargement des commentaires :", error);
-      comments.value = []; // pour eviter un crash
+      comments.value = [];
     }
   }
 }
 
-// commentaires en JSON
 async function submitComment() {
   if (!newComment.value.trim() || props.selectedImageId === null || props.selectedImageId === undefined) {
     return;
   }
 
-  // Récupération du nom d'utilisateur depuis le localStorage
   const author = localStorage.getItem('username');
-  
   if (!author) {
     console.error("Auteur non trouvé dans le localStorage");
     return;
   }
 
   try {
-    const response = await axios.post(
+    await axios.post(
       `/images/${props.selectedImageId}/reactions_addcomment`, 
       { 
         comment: newComment.value,
-        author: author // ajout de l'auteur dans le body de la requête
+        author: author
       },
       {
         headers: { 'Content-Type': 'application/json' }
       }
     );
-
-    console.log("Réponse serveur :", response.data);
     newComment.value = "";
-    await loadComments();  // recharge les commentaires
+    await loadComments();
   } catch (error) {
     console.error("Erreur ajout de commentaire :", error);
   }
@@ -111,171 +122,145 @@ async function submitComment() {
 async function removeAllCommentsFromImage() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
     try {
-      const response = await removeAllComments(props.selectedImageId);  // Appel de la fonction dans http-api.ts
-      console.log(response);  // Affiche la réponse serveur si besoin
-      comments.value = [];  // Efface les commentaires côté frontend après suppression
+      await removeAllComments(props.selectedImageId);
+      comments.value = [];
     } catch (error) {
       console.error("Erreur suppression des commentaires :", error);
     }
   }
 }
 
-// Ajouter et retirer un like
-async function likeImage() {
-  if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
-    try {
-      await addLike(props.selectedImageId);
-      await loadLikes();
-    } catch (error) {
-      console.error("Erreur ajout like :", error);
-    }
-  }
-}
+watch(likesCount, (newVal, oldVal) => {
+  if (newVal > oldVal) isLiked.value = true;
+  if (newVal < oldVal) isLiked.value = false;
+});
 
-async function dislikeImage() {
-  if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
-    try {
-      await removeLike(props.selectedImageId);
-      await loadLikes();
-    } catch (error) {
-      console.error("Erreur remove like :", error);
-    }
-  }
-}
-
-// Recharger les likes et commentaires à chaque changement d'image
 watch(() => props.selectedImageId, () => {
   loadLikes();
   loadComments();
 }, { immediate: true });
 </script>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 <style scoped>
-.reactions-container {
+.reactions-container, .commentaire-container {
+  background-color: var(--background-secondary);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+}
+
+.like-section {
   display: flex;
-  gap: 10px;
   align-items: center;
-  justify-content: center;
-  margin-top: 15px;
-  padding: 15px;
-  border-radius: 8px;
-  background-color: var(--card-bg);
-  box-shadow: var(--shadow);
+  gap: 10px;
 }
 
-.commentaire-container {
-  margin-top: 15px;
-  padding: 15px;
-  border-radius: 8px;
-  background-color: var(--card-bg);
-  box-shadow: var(--shadow);
+.heart-button {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  padding: 0 10px;
+  transition: all 0.3s ease;
+  line-height: 1;
 }
 
-.commentaire-container p,
-.commentaire-container li {
+.heart-button:not(.liked) {
   color: var(--text-color);
+  opacity: 0.7;
+}
+
+.heart-button.liked {
+  color: #ff0000;
+}
+
+.heart-button:hover {
+  transform: scale(1.2);
+}
+
+.heart-button:active {
+  transform: scale(1.5);
+}
+
+.like-count {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.commentaire-container p {
+  margin-top: 0;
+  font-size: 1.1em;
+}
+
+.commentaire-container ul {
+  list-style: none;
+  padding: 0;
+  margin: 15px 0;
+}
+
+.comment-item {
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  background-color: var(--comment-bg);
+  border-radius: 8px;
+  border-left: 3px solid var(--primary-color);
 }
 
 .comment-input {
   display: flex;
   gap: 10px;
-  margin-top: 10px;
+  margin: 15px 0;
 }
 
 .comment-input input {
-  flex: 1;
-  padding: 8px;
+  flex-grow: 1;
+  padding: 10px 15px;
   border: 1px solid var(--border-color);
-  border-radius: 5px;
-  background-color: var(--card-bg);
+  border-radius: 8px;
+  background-color: var(--input-bg);
   color: var(--text-color);
 }
 
 .submit-comment-button,
 .remove-comments-button {
-  padding: 8px 12px;
+  padding: 10px 15px;
   border: none;
-  border-radius: 5px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.2s;
-  color: white;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 .submit-comment-button {
   background-color: var(--primary-color);
+  color: white;
 }
 
 .submit-comment-button:hover {
-  background-color: var(--primary-hover);
+  background-color: var(--primary-dark);
+  transform: translateY(-2px);
 }
 
 .remove-comments-button {
   background-color: var(--danger-color);
-  margin-top: 10px;
+  color: white;
+  width: 100%;
 }
 
 .remove-comments-button:hover {
-  background-color: var(--danger-hover);
+  background-color: var(--danger-dark);
+  transform: translateY(-2px);
 }
 
-.like-button,
-.dislike-button {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
 }
 
-.like-button {
-  background-color: var(--success-color);
-  color: white;
-}
-
-.like-button:hover {
-  background-color: var(--success-hover);
-}
-
-.dislike-button {
-  background-color: var(--danger-color);
-  color: white;
-}
-
-.dislike-button:hover {
-  background-color: var(--danger-hover);
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-  margin-top: 10px;
-}
-
-li {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-color);
-}
-
-li:last-child {
-  border-bottom: none;
+.heart-button.liked {
+  animation: pulse 0.5s ease;
 }
 </style>
