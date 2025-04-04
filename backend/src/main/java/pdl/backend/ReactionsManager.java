@@ -30,9 +30,7 @@ public class ReactionsManager {
   public void removeLike(ImageDao imageDao, int id) {
 
     // Check if the number of like will be under 0.
-    String checkingQuery = "SELECT likes_count FROM images_reactions WHERE id = ?";
-    int likes = imageDao.getConn().queryForObject(checkingQuery, Integer.class);
-    if ((likes - 1) < 0) {
+    if ((getLikes(imageDao, id) - 1) < 0) {
       System.out.println("Impossible de dislike une photo qui n'a aucun like.");
       return;
     }
