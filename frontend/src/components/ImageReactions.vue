@@ -246,6 +246,7 @@ watch(() => props.selectedImageId, () => {
   cursor: pointer;
   font-weight: 500;
   transition: all 0.2s ease;
+  flex-grow: 1;
 }
 
 .submit-comment-button {

@@ -1,8 +1,8 @@
 <template>
   <div class="container">
     <div class="large-12 medium-12 small-12 cell">
-      <label>Parcourir
-        <input class="search-btn" type="file" id="file" ref="file" v-on:change="handleFileUpload($event)" />
+      <label><span>Parcourir</span>
+        <input type="file" id="file" ref="file" v-on:change="handleFileUpload($event)" />
       </label>
       <button v-on:click="submitFile()" class="submit_btn">Envoyer</button>
     </div>

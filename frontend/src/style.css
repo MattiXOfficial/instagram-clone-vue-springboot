@@ -15,6 +15,9 @@
   --input-bg: #ffffff;
   --danger-color: #e74c3c;
   --danger-dark: #c0392b;
+  --submit-background: rgb(80, 184, 108);
+  --submit-color: white;
+  --search-hover: rgb(56, 131, 77);
 }
 
 .dark {
@@ -39,9 +42,10 @@
   --background-maincontent: rgb(44, 44, 44);
   --background-selector: rgb(64, 64, 64);
   --submit-background: rgb(64, 64, 64);
+  --search-hover: rgb(58, 58, 58);
 }
 
-.submit_btn, .search-btn {
+.submit_btn {
   border: none;
   border-radius: 12px; 
   padding: 6px 12px;
@@ -50,7 +54,16 @@
   cursor: pointer;
   transition: all 0.3s ease;
   background: var(--submit-background);
-  color: white;
+  color: var(--submit-color);
+  margin-right: -20px; 
+}
+
+.submit_btn:hover {
+  transition: 0.2s;
+}
+
+.cell > label {
+  margin-right: 50px;
 }
 
 input[type=file] {
@@ -58,14 +71,19 @@ input[type=file] {
 }
 
 label span {
-  padding: 8px 12px;
-  background: #084cdf;
-  color: #fff;
+  border: none;
+  border-radius: 12px; 
+  padding: 6px 12px;
+  font-size: 1rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--submit-background);
+  color: var(--submit-color);
 }
 
 label span:hover {
-  background: #0d45a5;
+  background: var(--search-hover);
 }
 
 
