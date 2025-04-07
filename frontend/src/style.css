@@ -169,8 +169,6 @@ body {
 .image-selector {
   padding: 8px;
   border-radius: 5px;
-  background-color: var(--background-selector);
-  border: none;
 }
 
 .action-buttons {

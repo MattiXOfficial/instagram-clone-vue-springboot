@@ -4,7 +4,7 @@
       <label><span>Parcourir</span>
         <input type="file" id="file" ref="file" v-on:change="handleFileUpload($event)" />
       </label>
-      <button v-on:click="submitFile()" class="submit_btn">Envoyer</button>
+      <button v-on:click="submitFile()">Submit</button>
     </div>
   </div>
 </template>

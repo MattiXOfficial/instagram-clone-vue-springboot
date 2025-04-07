@@ -98,34 +98,21 @@ function updateTheme() {
   flex-direction: column;
   align-items: center;
   padding: 20px;
-  background: var(--background-maincontent);;
+  background: white;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   width: 100%;
 }
 
 .right-section {
-  flex: 1.2;
+  flex: 1.20;
   min-width: 250px; /* Taille minimale pour éviter qu'elle soit trop petite */
   max-width: 450px; /* Empêche la section de déborder */
   width: 100%;
-  height: auto; /* Permet à la hauteur de s'adapter au contenu */
+  height: 50%;
   padding: 40px;
-  background: var(--background-reactions);;
+  background: white;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-
-  /* Centrage du contenu */
-  display: flex;
-  flex-direction: column;
-  align-items: center; /* Centre horizontalement */
-  justify-content: center; /* Centre verticalement si la hauteur est fixée */
-  text-align: center; /* Centre le texte */
 }
-
-.right-section > * {
-  width: 100%; /* Les enfants prennent toute la largeur */
-  max-width: 90%; /* Évite que ça touche les bords */
-}
-
 </style>
