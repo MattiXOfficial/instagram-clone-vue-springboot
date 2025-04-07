@@ -19,7 +19,7 @@
     </ul>
 
     <div class="comment-input">
-      <input v-model="newComment" placeholder="Ajouter un commentaire..." />
+      <input v-model="newComment" placeholder="Ajouter un commentaire..." @keydown.enter="submitComment" />
       <button @click="submitComment" class="submit-comment-button">Envoyer</button>
     </div>
     
