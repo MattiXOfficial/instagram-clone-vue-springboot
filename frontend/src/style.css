@@ -34,7 +34,40 @@
   --input-bg: #333333;
   --danger-color: #c0392b;
   --danger-dark: #a5281b;
+  --background-reactions: rgb(44, 44, 44);
+  --background-comments: rgb(64, 64, 64);
+  --background-maincontent: rgb(44, 44, 44);
+  --background-selector: rgb(64, 64, 64);
+  --submit-background: rgb(64, 64, 64);
 }
+
+.submit_btn, .search-btn {
+  border: none;
+  border-radius: 12px; 
+  padding: 6px 12px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--submit-background);
+  color: white;
+}
+
+input[type=file] {
+  display: none;
+}
+
+label span {
+  padding: 8px 12px;
+  background: #084cdf;
+  color: #fff;
+  cursor: pointer;
+}
+
+label span:hover {
+  background: #0d45a5;
+}
+
 
 .theme-toggle {
   background-color: var(--theme-toggle-bg);
@@ -118,6 +151,8 @@ body {
 .image-selector {
   padding: 8px;
   border-radius: 5px;
+  background-color: var(--background-selector);
+  border: none;
 }
 
 .action-buttons {

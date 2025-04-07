@@ -100,7 +100,7 @@ onMounted(() => {
       <button @click="deleteSelectedImage" class="action-button delete-button">Supprimer</button>
       <button @click="downloadSelectedImage" v-if="displayedImageUrl" class="action-button download-button">Télécharger</button>
       <button 
-        @click="toggleMetadata" 
+        @click="toggleMetadata"
         class="action-button metadata-button"
         :class="{ 'active': showMetadata }"
       >
