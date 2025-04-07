@@ -189,6 +189,19 @@ watch(() => props.selectedImageId, () => {
   font-weight: bold;
 }
 
+.commentaire-container {
+  width: 100%;
+  max-width: 400px; /* Empêche la boîte d’être trop large */
+  min-height: 100px; /* Taille minimale */
+  background: var(--background-comments);;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .commentaire-container p {
   margin-top: 0;
   font-size: 1.1em;
@@ -197,7 +210,9 @@ watch(() => props.selectedImageId, () => {
 .commentaire-container ul {
   list-style: none;
   padding: 0;
-  margin: 15px 0;
+  margin: 0;
+  max-height: 300px; /* Hauteur max avant scroll */
+  overflow-y: scroll; /* Scroll si trop de commentaires */
 }
 
 .comment-item {
