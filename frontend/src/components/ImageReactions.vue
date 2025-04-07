@@ -12,7 +12,7 @@
     </ul>
 
     <div class="comment-input">
-      <input v-model="newComment" placeholder="Ajouter un commentaire..." />
+      <input v-model="newComment" placeholder="Ajouter un commentaire..." @keydown.enter="submitComment" />
       <button @click="submitComment" class="submit-comment-button">Envoyer</button>
     </div>
     
@@ -40,7 +40,7 @@ const comments = ref<Comment[]>([]);
 
 const newComment = ref<string>("");
 
-// Charger les likes
+// Charge les likes
 async function loadLikes() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
     try {
@@ -51,7 +51,7 @@ async function loadLikes() {
   }
 }
 
-// Charger les commentaires
+// Charge les commentaires
 async function loadComments() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
     try {

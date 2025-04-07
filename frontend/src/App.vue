@@ -8,7 +8,7 @@ import LoginForm from './components/LoginForm.vue';
 import LogoutButton from './components/LogoutButton.vue';
 
 const isAuthenticated = ref(false);
-const darkMode = ref(false); // Nouvel état pour le dark mode
+const darkMode = ref(false); // nouvel état pour le dark mode stocker dans localstorage
 
 onMounted(async () => {
   const token = localStorage.getItem('simpleAuth');
@@ -16,6 +16,7 @@ onMounted(async () => {
   
   if (token && username) {
     try {
+      //url pour gerer si token valide en linkant user et token pour verifier dans la map du serveur
       const response = await fetch(
         `http://localhost:8181/auth/validate-token?username=${encodeURIComponent(username)}&token=${encodeURIComponent(token)}`
       );
@@ -41,7 +42,6 @@ onMounted(async () => {
 
 function handleLoginSuccess() {
   isAuthenticated.value = true;
-  // Pas besoin de setter 'simpleAuth' ici car c'est déjà fait dans LoginForm.vue
 }
 const selectedImage = ref<number | null>(null);
 const images = ref<Image[]>([]);
@@ -51,14 +51,14 @@ function updateSelectedImage(imageId: number | null) {
   selectedImage.value = imageId;
 }
 
-// Fonction pour basculer entre dark/light mode
+// fonction pour basculer entre dark/light mode
 function toggleDarkMode() {
   darkMode.value = !darkMode.value;
   localStorage.setItem('darkMode', darkMode.value.toString());
   updateTheme();
 }
 
-// Applique le thème actuel
+// appliqeu le theme
 function updateTheme() {
   if (darkMode.value) {
     document.documentElement.classList.add('dark');

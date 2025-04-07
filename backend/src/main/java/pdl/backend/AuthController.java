@@ -33,18 +33,19 @@ public class AuthController {
         String username = body.get("username");
         String clientToken = authHeader.replace("Bearer ", "");
         
-        // Récupère le token stocké côté serveur pour cet utilisateur
+        //recupere token pour username pour checker si existe
         String serverToken = userTokens.get(username);
         
         if (serverToken == null || !serverToken.equals(clientToken)) {
             return ResponseEntity.status(401).body("Token invalide");
         }
         
-        // Supprime le token côté serveur
+        // supprime token du server
         userTokens.remove(username);
         return ResponseEntity.ok("Déconnexion réussie");
     }
-   // Ajoutez cette méthode à AuthController.java
+
+    //creer une map pour stocker en local les token des user pour securise 
 private final Map<String, String> userTokens = new ConcurrentHashMap<>();
 
 @PostMapping("/login")
@@ -59,10 +60,10 @@ public ResponseEntity<Map<String, String>> login(
                 String.class);
 
         if (storedHash != null && passwordEncoder.matches(password, storedHash)) {
-            // Générer un token unique
+            // genere un token unique encode avec Bcrypt username+time
             String authToken = passwordEncoder.encode(username + System.currentTimeMillis());
             
-            // Stocker le token côté serveur
+            // stock dans la map le token
             userTokens.put(username, authToken);
             
             Map<String, String> response = new HashMap<>();
@@ -79,7 +80,7 @@ public ResponseEntity<Map<String, String>> login(
     }
 }
 
-// Ajoutez cette endpoint pour valider le token
+// test si le token est valide lors d'une requete
 @GetMapping("/validate-token")
 public ResponseEntity<?> validateToken(
         @RequestParam String username,
@@ -87,6 +88,7 @@ public ResponseEntity<?> validateToken(
     
     String serverToken = userTokens.get(username);
     
+    //check si token valide et exists
     if (serverToken != null && serverToken.equals(token)) {
         return ResponseEntity.ok().build();
     }
@@ -95,15 +97,16 @@ public ResponseEntity<?> validateToken(
 }
 
 @PostMapping("/register")
-public ResponseEntity<Map<String, String>> register( // Changez le retour en Map
+public ResponseEntity<Map<String, String>> register( 
         @RequestParam String username,
         @RequestParam String password) {
 
+    //encode password avecBcrypt dans la BDD
     String hashedPassword = passwordEncoder.encode(password);
     Map<String, String> response = new HashMap<>();
 
     try {
-        // Vérification existence utilisateur
+        // test si user n'existe pas deja dans BDD
         List<Integer> results = imageDao.getConn().query(
                 "SELECT 1 FROM users WHERE username = ?",
                 new Object[] { username },
@@ -114,7 +117,7 @@ public ResponseEntity<Map<String, String>> register( // Changez le retour en Map
             return ResponseEntity.badRequest().body(response);
         }
 
-        // Insertion
+        // sinon on ajoute user = creation compte
         int rows = imageDao.getConn().update(
                 "INSERT INTO users (username, password) VALUES (?, ?)",
                 username, hashedPassword);

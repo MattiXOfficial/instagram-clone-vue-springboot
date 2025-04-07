@@ -21,13 +21,13 @@ async function submitAuth() {
       })
     });
 
-    const data = await response.json(); // Essaye toujours de parser en JSON
+    const data = await response.json(); // prend fomrat json
     
     if (!response.ok) {
       throw new Error(data.error || data.message || "Erreur inconnue");
     }
     
-    // Gestion réussite
+    // gestion reussite log
     message.value = data.message;
     
     if (isLogin.value && response.ok) {
@@ -37,7 +37,7 @@ async function submitAuth() {
     }
   } catch (error) {
     if (error instanceof SyntaxError) {
-      // Si le parse JSON échoue, c'est que le backend a renvoyé du texte brut
+      // si erreur --> backend avec brut
       message.value = "Erreur de format - le serveur a répondu avec du texte brut";
     } else if (error instanceof Error) {
       message.value = error.message;

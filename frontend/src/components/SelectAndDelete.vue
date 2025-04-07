@@ -11,7 +11,7 @@ const images = ref<Image[]>([]);
 const selectedImage = ref<number | null>(null);
 const displayedImageUrl = ref('');
 const imageMetadata = ref<Metadata | null>(null);
-const showMetadata = ref(false); // Nouvelle ref pour le toggle
+const showMetadata = ref(false); // Nouvelle ref pour le toggle metadata
 
 async function loadImages() {
   try {
@@ -34,6 +34,7 @@ function selectFirstImage() {
   }
 }
 
+//affiche l'image selectionne
 function displaySelectedImage() {
   if (selectedImage.value !== null) {
     getimgfordisplay(selectedImage.value).then((blob) => {
@@ -46,6 +47,7 @@ function displaySelectedImage() {
   }
 }
 
+//supprimer l'image selectionne
 async function deleteSelectedImage() {
   if (selectedImage.value === null) return;
 
@@ -64,6 +66,7 @@ async function deleteSelectedImage() {
   }
 }
 
+//affiche metadata
 async function toggleMetadata() {
   if (!showMetadata.value && selectedImage.value !== null) {
     try {

@@ -20,6 +20,7 @@ async function handleLogout() {
   }
 
   try {
+    //envoi requete logout
     const response = await fetch('http://localhost:8181/auth/logout', {
       method: 'POST',
       headers: {
@@ -38,12 +39,13 @@ async function handleLogout() {
     cleanAndRedirect();
   } catch (error) {
     console.error("Erreur lors de la déconnexion:", error);
-    // En cas d'erreur, on nettoie quand même côté client
+    // si erreur on nettoie tout
     cleanAndRedirect();
   }
 }
 
 function cleanAndRedirect() {
+  //on clean le cote client et on redirige
   localStorage.removeItem('simpleAuth');
   localStorage.removeItem('username');
   window.location.href = '/login';
