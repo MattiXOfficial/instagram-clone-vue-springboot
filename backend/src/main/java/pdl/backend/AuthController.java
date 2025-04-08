@@ -1,11 +1,16 @@
 package pdl.backend;
 
+import java.io.IOException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -25,12 +30,31 @@ public class AuthController {
         
     }
 
-    @PostMapping("/generate-image")
-    public Map<String, String> generateImage(@RequestBody PromptRequest promptRequest) {
+    //Gemini AI generator
+   @Autowired
+    private GeminiService geminiService;
+
+    @PostMapping("/generate-image-gemini")
+    public ResponseEntity<Map<String, String>> generateImage(@RequestBody Map<String, String> body) {
+        String prompt = body.get("prompt");
+        try {
+            Map<String, String> result = geminiService.generateImage(prompt);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+
+
+
+    //OpenAI Dall-E generator
+    @PostMapping("/generate-image-openai")
+    public Map<String, String> generateImage_OpenAI(@RequestBody PromptRequest promptRequest) {
         Map<String, String> response = new HashMap<>();
         try {
             OpenAIGenerator generator = new OpenAIGenerator();
-            String imageUrl = generator.generateImage(promptRequest.getPrompt());
+            String imageUrl = generator.generateImage_OpenAI(promptRequest.getPrompt());
             response.put("imageUrl", imageUrl);
         } catch (Exception e) {
             // Meilleure gestion des erreurs

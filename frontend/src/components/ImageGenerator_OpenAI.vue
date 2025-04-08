@@ -25,7 +25,7 @@
   }
   
   try {
-    const res = await fetch('http://localhost:8181/auth/generate-image', {
+    const res = await fetch('http://localhost:8181/auth/generate-image-openai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: prompt.value }),

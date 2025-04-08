@@ -7,7 +7,7 @@ public class OpenAIGenerator {
     private static final String API_KEY = "VOTRE_CLE_API_OPENAI"; //Changer avec votre clé
     private static final String ENDPOINT = "https://api.openai.com/v1/images/generations";
 
-    public String generateImage(String prompt) throws IOException {
+    public String generateImage_OpenAI(String prompt) throws IOException {
         OkHttpClient client = new OkHttpClient();
 
         JSONObject json = new JSONObject();

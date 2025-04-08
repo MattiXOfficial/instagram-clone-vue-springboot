@@ -6,7 +6,8 @@ import { onMounted, ref } from 'vue';
 import type { Image } from './http-api';
 import LoginForm from './components/LoginForm.vue';
 import LogoutButton from './components/LogoutButton.vue';
-import ImageGenerator from './components/ImageGenerator.vue';
+import ImageGenerator_OpenAI from './components/ImageGenerator_OpenAI.vue';
+import ImageGenerator_Gemini from './components/ImageGenerator_Gemini.vue';
 
 const isAuthenticated = ref(false);
 const darkMode = ref(false); // nouvel état pour le dark mode stocker dans localstorage
@@ -81,7 +82,10 @@ function updateTheme() {
     <SelectAndDelete @update-selected-image="updateSelectedImage" />
     <UploadFile />
     <ImageReactions :images="images" :selectedImageId="selectedImage" />
-    <ImageGenerator/>
+    <hr>
+    <ImageGenerator_Gemini/>
+    <hr>
+    <ImageGenerator_OpenAI/>
   </div>
 </template>
 

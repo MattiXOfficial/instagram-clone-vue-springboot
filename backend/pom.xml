@@ -76,7 +76,7 @@
     <version>5.7.6</version> 
 </dependency>
 
-		<!--OpenAI-->
+		<!--OpenAI/Gemini-->
 		  <!-- JSON -->
     <dependency>
         <groupId>org.json</groupId>
