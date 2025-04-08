@@ -45,9 +45,6 @@ public class AuthController {
         }
     }
 
-
-
-
     //OpenAI Dall-E generator
     @PostMapping("/generate-image-openai")
     public Map<String, String> generateImage_OpenAI(@RequestBody PromptRequest promptRequest) {

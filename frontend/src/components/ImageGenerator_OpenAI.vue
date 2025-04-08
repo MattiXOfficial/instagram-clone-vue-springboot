@@ -1,9 +1,11 @@
 <template>
-    <div class="p-6">
-      <h1 class="text-xl font-bold mb-4">Générateur d’image</h1>
+    <div class=container>
+      <h2>Générateur d’images</h2>
       <h4> OpenAI Dall-E 2</h4>
-      <input v-model="prompt" placeholder="Décris une image..." class="border p-2 w-full mb-4" />
-      <button @click="generate" class="bg-blue-500 text-white px-4 py-2 rounded">Générer</button>
+      <input v-model="prompt" placeholder="Décris une image..." class="prompt-input" />
+      <button @click="generate" :disabled="loading">
+      {{ loading ? "Chargement..." : "Générer" }}
+    </button>
   
       <div v-if="imageUrl" class="mt-6">
         <h2 class="text-lg mb-2">Résultat :</h2>
@@ -17,8 +19,10 @@
   
   const prompt = ref('')
   const imageUrl = ref('')
+  const loading = ref(false)
   
   async function generate() {
+    loading.value = true
   if (!prompt.value.trim()) {
     alert("Veuillez entrer une description");
     return;
@@ -43,7 +47,3 @@
   }
 }
   </script>
-  
-  <style scoped>
-  /* Simple styling */
-  </style>
