@@ -9,6 +9,10 @@
 
     <div v-if="text" class="description">{{ text }}</div>
     <img v-if="imageSrc" :src="imageSrc" class="generated-image" />
+
+    <button v-if="imageSrc && !saving" @click="saveImage">Enregistrer l’image</button>
+    <p v-if="saving">Enregistrement en cours...</p>
+    <p v-if="successMessage">{{ successMessage }}</p>
   </div>
 </template>
 
@@ -19,11 +23,14 @@ const prompt = ref('')
 const imageSrc = ref('')
 const text = ref('')
 const loading = ref(false)
+const saving = ref(false)
+const successMessage = ref('')
 
 const generateImage = async () => {
   loading.value = true
   imageSrc.value = ''
   text.value = ''
+  successMessage.value = ''
 
   const response = await fetch('http://localhost:8181/auth/generate-image-gemini', {
     method: 'POST',
@@ -37,29 +44,29 @@ const generateImage = async () => {
   if (data.image) imageSrc.value = `data:image/png;base64,${data.image}`
   if (data.text) text.value = data.text
 }
-</script>
 
-<style scoped>
-.container {
-  max-width: 600px;
-  margin: auto;
-  text-align: center;
+const saveImage = async () => {
+  saving.value = true
+  successMessage.value = ''
+
+  // 🔁 Convertir base64 en blob
+  const blob = await (await fetch(imageSrc.value)).blob()
+  const file = new File([blob], "generated-image-gemini.png", { type: blob.type })
+
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const response = await fetch('http://localhost:8181/images', {
+    method: 'POST',
+    body: formData
+  })
+
+  if (response.ok) {
+    successMessage.value = '✅ Image enregistrée avec succès !'
+  } else {
+    successMessage.value = '❌ Échec de l’enregistrement.'
+  }
+
+  saving.value = false
 }
-.prompt-input {
-  width: 80%;
-  padding: 10px;
-  font-size: 1rem;
-}
-button {
-  margin-top: 10px;
-  padding: 10px 20px;
-}
-.generated-image {
-  margin-top: 20px;
-  max-width: 100%;
-}
-.description {
-  margin-top: 10px;
-  font-style: italic;
-}
-</style>
+</script>
