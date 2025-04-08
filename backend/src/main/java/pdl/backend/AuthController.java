@@ -25,6 +25,23 @@ public class AuthController {
         
     }
 
+    @PostMapping("/generate-image")
+    public Map<String, String> generateImage(@RequestBody PromptRequest promptRequest) {
+        Map<String, String> response = new HashMap<>();
+        try {
+            OpenAIGenerator generator = new OpenAIGenerator();
+            String imageUrl = generator.generateImage(promptRequest.getPrompt());
+            response.put("imageUrl", imageUrl);
+        } catch (Exception e) {
+            // Meilleure gestion des erreurs
+            response.put("error", "Erreur de génération: " + e.getMessage());
+            // Log détaillé côté serveur
+            System.err.println("Erreur OpenAI: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return response;
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<String> logout(
         @RequestBody Map<String, String> body,

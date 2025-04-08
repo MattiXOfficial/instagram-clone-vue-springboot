@@ -6,6 +6,7 @@ import { onMounted, ref } from 'vue';
 import type { Image } from './http-api';
 import LoginForm from './components/LoginForm.vue';
 import LogoutButton from './components/LogoutButton.vue';
+import ImageGenerator from './components/ImageGenerator.vue';
 
 const isAuthenticated = ref(false);
 const darkMode = ref(false); // nouvel état pour le dark mode stocker dans localstorage
@@ -80,6 +81,7 @@ function updateTheme() {
     <SelectAndDelete @update-selected-image="updateSelectedImage" />
     <UploadFile />
     <ImageReactions :images="images" :selectedImageId="selectedImage" />
+    <ImageGenerator/>
   </div>
 </template>
 
