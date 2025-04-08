@@ -47,56 +47,183 @@ watch(() => props.selectedImage, () => {
 </script>
 
 <template>
-  <div>
-    <button 
-      @click="toggleSimilarImages" 
-      class="toggle-button"
-    >
+  <div class="similar-images-container">
+    <button @click="toggleSimilarImages" class="toggle-button">
       {{ showSimilarImages ? 'Masquer les images similaires' : 'Voir les images similaires' }}
     </button>
 
     <div v-if="showSimilarImages" class="similar-images-section">
-      <input v-model.number="numberOfImages" type="number" placeholder="Nombre d'images">
-      
-      <label for="descriptor">Descripteur :</label>
-      <select v-model="descriptor" id="descriptor">
-        <option value="histogram_2d">Histogram 2D</option>
-        <option value="histogram_3d">Histogram 3D</option>
-      </select>
+      <div class="controls">
+        <div class="control-group">
+          <label for="numberOfImages">Nombre d'images :</label>
+          <input 
+            v-model.number="numberOfImages" 
+            type="number" 
+            id="numberOfImages" 
+            min="1" 
+            class="form-input"
+            placeholder="Ex: 5">
+        </div>
+        
+        <div class="control-group">
+          <label for="descriptor">Descripteur :</label>
+          <select 
+            v-model="descriptor" 
+            id="descriptor" 
+            class="form-select">
+            <option value="histogram_2d">Histogram 2D</option>
+            <option value="histogram_3d">Histogram 3D</option>
+          </select>
+        </div>
+      </div>
 
-      <div v-if="isLoading">Chargement...</div>
-      <ul v-else>
-        <li v-for="image in similarImages" :key="image.id">
-          <img :src="`/images/${image.id}`" :alt="image.name">
-          <p><strong>{{ image.name }}</strong> ({{ image.size }}, {{ image.format }})</p>
-          <p>Score de similarité : <strong>{{ image.score }}</strong></p>
-        </li>
-      </ul>
+      <div v-if="isLoading" class="loading">Chargement...</div>
+      
+      <div v-else class="images-grid">
+        <div v-for="image in similarImages" :key="image.id" class="image-card">
+          <img :src="`/images/${image.id}`" :alt="image.name" class="similar-image">
+          <div class="image-info">
+            <p><strong>{{ image.name }}</strong></p>
+            <p>{{ image.size }}, {{ image.format }}</p>
+            <p>Score : <strong>{{ image.score }}</strong></p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <style>
-.similar-images-section {
-  margin-top: 20px;
+.similar-images-container {
+  margin: 20px 0;
+}
+
+.toggle-button {
+  background-color: #4CAF50;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.toggle-button:hover {
+  background-color: #45a049;
+}
+
+.controls {
   display: flex;
-  flex-wrap: nowrap;  /* Pas de retour à la ligne, tout sur une ligne */
-  overflow-x: auto;  /* Permet le défilement horizontal */
-  gap: 10px;
-  padding: 10px 0;
+  gap: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
 }
 
-.similar-images-section li {
-  list-style: none;
-  display: inline-block;
+.control-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+}
+
+.form-input, .form-select {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.loading {
+  padding: 20px;
   text-align: center;
+  color: #666;
 }
 
-.similar-images-section img {
-  width: 100px;  /* Largeur des images similaires */
-  height: 100px;  /* Hauteur des images similaires */
-  object-fit: cover;
+/* Nouveau style pour la grille à 4 colonnes */
+.images-grid-container {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.images-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(200px, 1fr));
+  gap: 20px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.image-card {
+  width: 200px;
+  border: 1px solid #eee;
   border-radius: 8px;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.image-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.similar-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.image-info {
+  padding: 10px;
+  font-size: 13px;
+}
+
+/* Dark mode */
+.dark .image-card {
+  border-color: #444;
+  background: #2a2a2a;
+}
+
+.dark .form-input, 
+.dark .form-select {
+  background: #333;
+  color: #fff;
+  border-color: #555;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .images-grid {
+    grid-template-columns: repeat(4, 180px);
+  }
+  .image-card {
+    width: 180px;
+  }
+}
+
+@media (max-width: 768px) {
+  .images-grid {
+    grid-template-columns: repeat(4, 150px);
+  }
+  .image-card {
+    width: 150px;
+  }
+}
+
+@media (max-width: 600px) {
+  .controls {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .images-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 colonnes sur mobile */
+    width: 100%;
+  }
+  
+  .image-card {
+    width: 100%;
+  }
 }
 
 </style>

@@ -18,6 +18,7 @@
   --submit-background: rgb(80, 184, 108);
   --submit-color: white;
   --search-hover: rgb(56, 131, 77);
+  --background-selector: rgb(233, 233, 233);
 }
 
 .dark {
@@ -53,9 +54,9 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: var(--submit-background);
+  background: var(--primary-color);
   color: var(--submit-color);
-  margin-right: -20px; 
+  margin-right: -20px;
 }
 
 .submit_btn:hover {
@@ -135,6 +136,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  background: blue;
 }
 
 .right-section {
@@ -161,6 +163,16 @@ body {
   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+select {
+  border: none;
+  -moz-appearance: none;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  background-color: transparent;
+  padding: 5px;
+}
+
 .dark .select-and-delete-container {
   background: var(--background-dark);
   box-shadow: none;
@@ -169,6 +181,7 @@ body {
 .image-selector {
   padding: 8px;
   border-radius: 5px;
+  background: var(--background-selector);
 }
 
 .action-buttons {

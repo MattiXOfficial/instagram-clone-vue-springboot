@@ -1,10 +1,11 @@
 <template>
   <div class="container">
     <div class="large-12 medium-12 small-12 cell">
+      Mettre une image en ligne
       <label><span>Parcourir</span>
         <input type="file" id="file" ref="file" v-on:change="handleFileUpload($event)" />
       </label>
-      <button v-on:click="submitFile()">Submit</button>
+      <button v-on:click="submitFile()" class="submit_btn">Envoyer</button>
     </div>
   </div>
 </template>

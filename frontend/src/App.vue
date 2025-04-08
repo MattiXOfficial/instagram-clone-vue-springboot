@@ -2,13 +2,17 @@
   <LoginForm v-if="!isAuthenticated" @login-success="handleLoginSuccess" />
   <div v-else class="app-content">
     <div class="app-header">
-      <LogoutButton />
-      <div class="theme-container">
-        <span v-if="darkMode" class="theme-indicator">Mode Sombre</span>
-        <span v-else class="theme-indicator">Mode Clair</span>
-        <button @click="toggleDarkMode" class="theme-toggle">
-          {{ darkMode ? '☀️ Light' : '🌙 Dark' }}
-        </button>
+      <div class="header-left">
+        <LogoutButton />
+      </div>
+      <div class="header-right">
+        <div class="theme-container">
+          <span v-if="darkMode" class="theme-indicator">Mode Sombre</span>
+          <span v-else class="theme-indicator">Mode Clair</span>
+          <button @click="toggleDarkMode" class="theme-toggle">
+            {{ darkMode ? '☀️ Light' : '🌙 Dark' }}
+          </button>
+        </div>
       </div>
     </div>
 
@@ -75,10 +79,41 @@ function updateTheme() {
 </script>
 
 <style scoped>
+
+.app-header {
+  width: 100%;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+}
+
+.header-left {
+  margin-left: 20px;
+}
+
+.header-right {
+  margin-right: 20px;
+}
+
+/* Ajustez le contenu principal pour compenser le header fixe */
+.main-content {
+  margin-top: 80px; /* Hauteur du header + marge */
+}
+
 .app-content {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
   justify-content: center;
   align-items: center;
 }
@@ -98,21 +133,29 @@ function updateTheme() {
   flex-direction: column;
   align-items: center;
   padding: 20px;
-  background: white;
+  background: var(--background-secondary); 
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   width: 100%;
 }
 
 .right-section {
-  flex: 1.20;
-  min-width: 250px; /* Taille minimale pour éviter qu'elle soit trop petite */
-  max-width: 450px; /* Empêche la section de déborder */
+  flex: 1.2;
+  min-width: 250px;
+  max-width: 450px;
   width: 100%;
-  height: 50%;
+  height: auto;
   padding: 40px;
-  background: white;
+  background: var(--background-secondary); 
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  color: var(--text-light); 
+  border: 1px solid var(--border-color);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 </style>

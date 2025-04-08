@@ -145,10 +145,13 @@ watch(() => props.selectedImageId, () => {
 .reactions-container, .commentaire-container {
   background-color: var(--background-secondary);
   border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 20px;
+  padding: 10px;
+  margin-bottom: 10px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   border: 1px solid var(--border-color);
+  width: 100%; /* ou une largeur fixe si nécessaire */
+  max-width: 100%; /* Empêche le débordement */
+  box-sizing: border-box; /* Inclut padding dans la largeur */
 }
 
 .like-section {
@@ -198,6 +201,9 @@ watch(() => props.selectedImageId, () => {
   list-style: none;
   padding: 0;
   margin: 15px 0;
+  max-height: 200px;
+  overflow-y: auto;
+  width: 100%; /* S'assure que la liste prend toute la largeur */
 }
 
 .comment-item {
@@ -206,6 +212,10 @@ watch(() => props.selectedImageId, () => {
   background-color: var(--comment-bg);
   border-radius: 8px;
   border-left: 3px solid var(--primary-color);
+  word-wrap: break-word; /* Force le retour à la ligne */
+  overflow-wrap: break-word; /* Alternative moderne */
+  white-space: normal; /* S'assure que le texte peut revenir à la ligne */
+  max-width: 100%; /* Empêche le dépassement */
 }
 
 .comment-input {

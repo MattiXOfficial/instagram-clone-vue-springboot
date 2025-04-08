@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { getImages, getimgfordisplay, deleteImageFromServer, getMetadataForImage } from '../http-api';
 import type { Image, Metadata } from '../http-api';
 import ImageGallery from './ImageGallery.vue';
@@ -86,6 +86,31 @@ function downloadSelectedImage() {
   document.body.removeChild(link);
 }
 
+const currentImageIndex = computed(() => 
+  images.value.findIndex(img => img.id === selectedImage.value)
+);
+
+const hasNextImage = computed(() => 
+  currentImageIndex.value < images.value.length - 1
+);
+
+const hasPrevImage = computed(() => 
+  currentImageIndex.value > 0
+);
+
+// Ajoutez ces méthodes
+function nextImage() {
+  if (hasNextImage.value) {
+    selectImage(images.value[currentImageIndex.value + 1].id);
+  }
+}
+
+function prevImage() {
+  if (hasPrevImage.value) {
+    selectImage(images.value[currentImageIndex.value - 1].id);
+  }
+}
+
 onMounted(() => {
   loadImages().then(selectFirstImage);
 });
@@ -107,9 +132,34 @@ onMounted(() => {
         {{ showMetadata ? 'Masquer les Métadonnées' : 'Voir les Métadonnées' }}
       </button>
     </div>
-    <div class="main-image-container">
-      <img v-if="displayedImageUrl" :src="displayedImageUrl" class="main-image">
+    <div class="image-navigation-container">
+      <button 
+        @click="prevImage" 
+        class="nav-arrow"
+        :disabled="!hasPrevImage"
+      >
+        &larr;
+      </button>
+      
+      <div class="main-image-container">
+        <transition name="fade" mode="out-in">
+          <img 
+            v-if="displayedImageUrl" 
+            :src="displayedImageUrl"
+            class="main-image"
+          >
+        </transition>
+      </div>
+      
+      <button 
+        @click="nextImage" 
+        class="nav-arrow"
+        :disabled="!hasNextImage"
+      >
+        &rarr;
+      </button>
     </div>
+
     <div v-if="showMetadata && imageMetadata" class="metadata-display">
       <h3>Informations de l'image :</h3>
       <p><strong>Nom :</strong> {{ imageMetadata.file }}</p>
@@ -124,3 +174,77 @@ onMounted(() => {
     />
   </div>
 </template>
+
+<style scoped>
+.image-navigation-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px; /* Espace entre les flèches et l'image */
+  margin: 20px 0;
+}
+
+.main-image-container {
+  flex-grow: 1;
+  max-width: calc(100% - 100px); /* Réserve de l'espace pour les flèches */
+  display: flex;
+  justify-content: center;
+}
+
+.nav-arrow {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transform: translateY(+20%);
+}
+
+.nav-arrow:hover:not(:disabled) {
+  background: var(--primary-dark);
+  transform: scale(1.1);
+}
+
+.nav-arrow:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--background-dark);
+}
+
+.main-image {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Transition */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@media (max-width: 768px) {
+  .image-navigation-container {
+    gap: 8px;
+  }
+  .nav-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+}
+</style>
