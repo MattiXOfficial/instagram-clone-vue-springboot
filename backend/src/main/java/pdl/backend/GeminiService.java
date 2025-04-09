@@ -21,7 +21,7 @@ public class GeminiService {
      * Documentation : https://ai.google.dev/gemini-api/docs/image-generation?hl=fr
      */
 
-    private final String API_KEY = "VOTRE_CLE_API_GEMINI"; //A MODIFIER AVEC VOTRE CLE API
+    private final String API_KEY = "AIzaSyA4HPsp39KupvEO4oYY29nARIZPeuEnXSI"; //A MODIFIER AVEC VOTRE CLE API
     private final String ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=" + API_KEY;
 
     /*

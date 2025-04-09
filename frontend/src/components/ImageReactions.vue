@@ -56,6 +56,21 @@ async function loadLikes() {
   }
 }
 
+async function toggleLike() {
+  if (props.selectedImageId === null || props.selectedImageId === undefined) return;
+  
+  try {
+    if (isLiked.value) {
+      await removeLike(props.selectedImageId);
+    } else {
+      await addLike(props.selectedImageId);
+    }
+    await loadLikes();
+  } catch (error) {
+    console.error("Erreur like/dislike:", error);
+  }
+}
+
 // Charge les commentaires
 async function loadComments() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {

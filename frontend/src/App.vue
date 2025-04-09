@@ -14,6 +14,10 @@
           </button>
         </div>
       </div>
+      <hr>
+    <ImageGenerator_Gemini/>
+    <hr>
+    <ImageGenerator_OpenAI/>
     </div>
 
     <div class="main-content">
@@ -35,7 +39,6 @@
 import SelectAndDelete from './components/SelectAndDelete.vue';
 import UploadFile from './components/UploadFile.vue';
 import ImageReactions from './components/ImageReactions.vue';
-import Compatibility from './components/Compatibility.vue';
 import { onMounted, ref } from 'vue';
 import type { Image } from './http-api';
 import LoginForm from './components/LoginForm.vue';
@@ -104,68 +107,12 @@ function updateTheme() {
 }
 </script>
 
-<template>
-  <LoginForm v-if="!isAuthenticated" @login-success="handleLoginSuccess" />
-  <div v-else class="app-content">
-    <div class="header-controls">
-      <LogoutButton />
-      <button @click="toggleDarkMode" class="theme-toggle">
-        {{ darkMode ? '☀️ Light Mode' : '🌙 Dark Mode' }}
-      </button>
-    </div>
-    <SelectAndDelete @update-selected-image="updateSelectedImage" />
-    <UploadFile />
-    <ImageReactions :images="images" :selectedImageId="selectedImage" />
-    <hr>
-    <ImageGenerator_Gemini/>
-    <hr>
-    <ImageGenerator_OpenAI/>
-  </div>
-</template>
 
-<style>
-:root {
-  --bg-color: #f4f4f4;
-  --text-color: #333;
-  --card-bg: white;
-  --border-color: #ccc;
-  --primary-color: #007bff;
-  --primary-hover: #0056b3;
-  --shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-  --danger-color: #dc3545;
-  --danger-hover: #c82333;
-  --success-color: #28a745;
-  --success-hover: #218838;
-  --info-color: #17a2b8;
-  --info-hover: #138496;
-}
+<style scoped>
 
-.dark {
-  --bg-color: #1a1a1a;
-  --text-color: #f0f0f0;
-  --card-bg: #2d2d2d;
-  --border-color: #444;
-  --primary-color: #4a90e2;
-  --primary-hover: #3a7bc8;
-  --shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
-  --danger-color: #e63946;
-  --danger-hover: #d90429;
-  --success-color: #2a9d8f;
-  --success-hover: #21867a;
-  --info-color: #4cc9f0;
-  --info-hover: #3aa8d8;
-}
-
-body {
-  font-family: 'Arial', sans-serif;
-  background-color: var(--bg-color);
-  margin: 0;
-  padding: 0;
-  color: var(--text-color);
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.header-controls {
+.app-header {
+  width: 100%;
+  padding: 15px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -241,4 +188,6 @@ body {
   justify-content: center;
   text-align: center;
 }
+
 </style>
+
