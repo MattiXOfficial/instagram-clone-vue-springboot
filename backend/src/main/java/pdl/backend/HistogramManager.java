@@ -15,6 +15,8 @@ import javax.imageio.ImageIO;
 
 import com.pgvector.PGvector;
 
+import pdl.DescriptorType;
+
 public class HistogramManager {
 
   // Histogramme 2D (Teinte/Saturation) avec 256 bins
@@ -79,21 +81,15 @@ public class HistogramManager {
    * @return
    * @throws SQLException
    */
-  public static List<Map<String, Object>> getNeighborsFromTarget(ImageDao imageDao, int id, String descriptorType, int N) throws IOException {
+  public static List<Map<String, Integer>> getNeighborsFromTarget(ImageDao imageDao, int id, String descriptorType, int N) throws IOException {
 
     float[] target;
     ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(imageDao.retrieve(id).get().getImage());
     BufferedImage image = ImageIO.read(byteArrayInputStream);
-    
-    if (descriptorType.equalsIgnoreCase("histogram_2d")) {  
-      target = computeHistogram2D(image);
-    } else if (descriptorType.equalsIgnoreCase("histogram_3d")) {
-      target = computeHistogram3D(image);
-    } else { // combined
-      target = computeHistogram3D(image);
-    }
 
-    Object[] neighborParam = new Object[] { new PGvector(target) };
+    target = DescriptorType.valueOf(descriptorType.toUpperCase()).compute(image);
+
+    PGvector neighborParam = new PGvector(target);
 
     List<Map<String, Object>> rows = imageDao.getConn().queryForList(
         "SELECT image_id, " + descriptorType + " <-> ? AS distance FROM image_descriptors ORDER BY distance LIMIT " + N, 
@@ -101,10 +97,11 @@ public class HistogramManager {
     );
 
     // score de similarité
-    List<Map<String, Object>> results = new ArrayList<>();
+    List<Map<String, Integer>> results = new ArrayList<>();
     
+    // Utilisation d'Object car la valeur est soit un int soit un double
     for (Map<String, Object> row : rows) {
-        Map<String, Object> result = new HashMap<>();
+        Map<String, Integer> result = new HashMap<>();
         int neighborId = (int) row.get("image_id");
         double distance = (double) row.get("distance");
 

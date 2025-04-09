@@ -69,19 +69,19 @@ public class ReactionsManager {
    * Get the comments of a post.
    */
 
-  public List<Map<String, Object>> getComments(ImageDao imageDao, int imageId) {
+  public List<Map<String, String>> getComments(ImageDao imageDao, int imageId) {
     String sql = "SELECT comments::text FROM images_reactions WHERE id = ?";
     JdbcTemplate jdbcTemplate = imageDao.getConn();
     ObjectMapper mapper = new ObjectMapper();
 
-    List<Map<String, Object>> results = new ArrayList<>();
+    List<Map<String, String>> results = new ArrayList<>();
 
     try {
       String json = jdbcTemplate.queryForObject(sql, String.class, imageId);
       JsonNode commentsNode = mapper.readTree(json);
 
       commentsNode.forEach(commentNode -> {
-        Map<String, Object> comment = new HashMap<>();
+        Map<String, String> comment = new HashMap<>();
         comment.put("author", commentNode.path("author").asText("Inconnu"));
         comment.put("text", commentNode.path("text").asText("Aucun texte"));
         results.add(comment);
@@ -89,7 +89,7 @@ public class ReactionsManager {
 
     } catch (Exception e) {
       // Fallback si erreur
-      Map<String, Object> errorComment = new HashMap<>();
+      Map<String, String> errorComment = new HashMap<>();
       errorComment.put("author", "Système");
       errorComment.put("text", "Erreur de chargement");
       results.add(errorComment);
@@ -103,5 +103,4 @@ public class ReactionsManager {
     int rowsAffected = imageDao.getConn().update(updateQuery, imageId);
     return rowsAffected > 0;
   }
-
 }

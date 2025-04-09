@@ -13,7 +13,7 @@
   </div>
 
   <div class="commentaire-container">
-    <p><strong>Commentaires : </strong></p>
+    <p><strong>Commentaires</strong></p>
     <ul>
       <li v-for="comment in comments" class="comment-item">{{ comment.author }} : {{ comment.text }}</li>
     </ul>
@@ -203,7 +203,7 @@ watch(() => props.selectedImageId, () => {
   margin: 15px 0;
   max-height: 200px;
   overflow-y: auto;
-  width: 100%; /* S'assure que la liste prend toute la largeur */
+  width: 100%;
 }
 
 .comment-item {
@@ -212,10 +212,10 @@ watch(() => props.selectedImageId, () => {
   background-color: var(--comment-bg);
   border-radius: 8px;
   border-left: 3px solid var(--primary-color);
-  word-wrap: break-word; /* Force le retour à la ligne */
-  overflow-wrap: break-word; /* Alternative moderne */
-  white-space: normal; /* S'assure que le texte peut revenir à la ligne */
-  max-width: 100%; /* Empêche le dépassement */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .comment-input {

@@ -141,14 +141,14 @@ public class ImageController {
     responseNode.put("likes_count", likesCount);
 
     // Récupérer les commentaires
-    List<Map<String, Object>> comments = imageDao.getReactionsManager().getComments(imageDao, id);
+    List<Map<String, String>> comments = imageDao.getReactionsManager().getComments(imageDao, id);
 
     // Ajout d'un log pour voir le contenu brut des commentaires récupérés
     System.out.println("Commentaires récupérés : " + comments);
 
     // Ajouter les commentaires à la réponse
     ArrayNode commentsArray = mapper.createArrayNode();
-    for (Map<String, Object> comment : comments) {
+    for (Map<String, String> comment : comments) {
       ObjectNode commentNode = mapper.createObjectNode();
 
       // Extraction des valeurs avec des castings explicites
@@ -228,9 +228,9 @@ public class ImageController {
       @RequestParam("number") int number,
       @RequestParam("descriptor") String descriptor) throws IOException {
 
-    if (!descriptor.equals("histogram_3d") && !descriptor.equals("histogram_2d") && !descriptor.equals("combined")) {
+    if (!descriptor.equals("histogram_3d") && !descriptor.equals("histogram_2d")) {
       ObjectNode errorNode = mapper.createObjectNode();
-      errorNode.put("error", "Bad descriptor. Must be 'histoRGB' or 'histoTeinteSaturation' or 'combined'.");
+      errorNode.put("error", "Bad descriptor. Must be 'histoRGB' or 'histoTeinteSaturation'");
       return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorNode);
     }
     Image queryImage = imageDao.retrieve(id).get();
@@ -243,10 +243,10 @@ public class ImageController {
     final ArrayNode nodes = mapper.createArrayNode();
 
     // Récupérer les images similaires
-    List<Map<String, Object>> similarImages = HistogramManager.getNeighborsFromTarget(imageDao, id, descriptor, number);
+    List<Map<String, Integer>> similarImages = HistogramManager.getNeighborsFromTarget(imageDao, id, descriptor, number);
 
     // Ajouter les informations des images similaires à la réponse
-    for (Map<String, Object> images : similarImages) {
+    for (Map<String, Integer> images : similarImages) {
 
       int image = (int) images.get("id");
       Image img = imageDao.retrieve(image).get();
