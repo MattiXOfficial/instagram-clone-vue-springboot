@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 
-// Données du formulaire
+
 const username = ref('');
 const password = ref('');
 const isLogin = ref(true);
 const message = ref('');
+
+/*
+* Crédits pour les particules du background :
+* https://codepen.io/argyleink/pen/dPyqgoe
+*/
 
 // Configuration des particules
 const particleState = ref({
@@ -29,9 +34,9 @@ const passwordStrength = computed(() => {
   if (password.value.length > 12) strength += 1;
   
   // Complexité
-  if (/[A-Z]/.test(password.value)) strength += 1;
-  if (/[0-9]/.test(password.value)) strength += 1;
-  if (/[^A-Za-z0-9]/.test(password.value)) strength += 1;
+  if (/[A-Z]/.test(password.value)) strength += 1; //Majuscule
+  if (/[0-9]/.test(password.value)) strength += 1;  //Chiffre
+  if (/[^A-Za-z0-9]/.test(password.value)) strength += 1; //Caractères spéciaux
   
   return Math.min(strength, 5);
 });
@@ -114,7 +119,7 @@ function handleBackgroundClick(e: MouseEvent) {
   shootParticles(x, y);
 }
 
-// Soumission du formulaire
+// Envoi du formulaire
 async function submitAuth() {
   const endpoint = isLogin.value ? '/auth/login' : '/auth/register';
   
