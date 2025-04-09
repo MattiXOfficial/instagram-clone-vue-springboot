@@ -1,27 +1,39 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 
+// Données du formulaire
 const username = ref('');
 const password = ref('');
 const isLogin = ref(true);
 const message = ref('');
 
-// Calcul force mdp
+// Configuration des particules
+const particleState = ref({
+  x: 0,
+  y: 0,
+  distance: 300,
+  duration: 1000,
+  rate: 30,
+  size: 60,
+  hue: 200,
+});
+
+// Calcul de la force du mot de passe
 const passwordStrength = computed(() => {
   if (!password.value || isLogin.value) return 0;
   
   let strength = 0;
   
-  // calcul longuer
+  // Longueur
   if (password.value.length > 8) strength += 1;
   if (password.value.length > 12) strength += 1;
   
-  // calcul complexite
-  if (/[A-Z]/.test(password.value)) strength += 1; // Majuscule
-  if (/[0-9]/.test(password.value)) strength += 1; // Chiffre
-  if (/[^A-Za-z0-9]/.test(password.value)) strength += 1; // Caractère spécial
+  // Complexité
+  if (/[A-Z]/.test(password.value)) strength += 1;
+  if (/[0-9]/.test(password.value)) strength += 1;
+  if (/[^A-Za-z0-9]/.test(password.value)) strength += 1;
   
-  return Math.min(strength, 5); // Max 5 points
+  return Math.min(strength, 5);
 });
 
 // Couleur en fonction de la force
@@ -32,6 +44,77 @@ const getStrengthColor = computed(() => {
   return '#00C851';
 });
 
+// Génération de nombres aléatoires
+function getRandomIntBetween(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Création d'une particule
+function createParticle(x: number, y: number) {
+  const particle = document.createElement('div');
+  const size = getRandomIntBetween(5, particleState.value.size);
+  
+  particle.style.left = `${x}px`;
+  particle.style.top = `${y}px`;
+  particle.style.width = `${size}px`;
+  particle.style.height = `${size}px`;
+  particle.style.backgroundColor = Math.random() > 0.5
+    ? `oklch(90% 80% ${particleState.value.hue + 180})`
+    : `oklch(90% 80% ${particleState.value.hue + 90})`;
+  particle.style.position = 'absolute';
+  particle.style.borderRadius = '50%';
+  particle.style.pointerEvents = 'none';
+  particle.style.zIndex = '-1';
+  
+  return particle;
+}
+
+// Animation des particules
+function shootParticles(x: number, y: number) {
+  const emitter = document.getElementById('particle-emitter');
+  if (!emitter) return;
+
+  for (let i = 0; i < particleState.value.rate; i++) {
+    const particle = createParticle(x, y);
+    emitter.appendChild(particle);
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = getRandomIntBetween(50, particleState.value.distance);
+    const duration = getRandomIntBetween(particleState.value.duration, particleState.value.duration + 500);
+
+    const animation = particle.animate([
+      { 
+        transform: `translate(0, 0) scale(1)`,
+        opacity: 1 
+      },
+      { 
+        transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`,
+        opacity: 0 
+      }
+    ], {
+      duration,
+      easing: 'cubic-bezier(0, 0.2, 0.8, 1)',
+    });
+
+    animation.onfinish = () => particle.remove();
+  }
+
+  particleState.value.hue = (particleState.value.hue + 80) % 360;
+}
+
+// Gestion du clic pour les particules
+function handleBackgroundClick(e: MouseEvent) {
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  
+  particleState.value.x = x;
+  particleState.value.y = y;
+  
+  shootParticles(x, y);
+}
+
+// Soumission du formulaire
 async function submitAuth() {
   const endpoint = isLogin.value ? '/auth/login' : '/auth/register';
   
@@ -70,10 +153,25 @@ async function submitAuth() {
     }
   }
 }
+
+// Initialisation du système de particules
+onMounted(() => {
+  const emitter = document.createElement('div');
+  emitter.id = 'particle-emitter';
+  emitter.style.position = 'fixed';
+  emitter.style.top = '0';
+  emitter.style.left = '0';
+  emitter.style.width = '100%';
+  emitter.style.height = '100%';
+  emitter.style.pointerEvents = 'none';
+  emitter.style.zIndex = '0';
+  emitter.style.overflow = 'hidden';
+  document.body.appendChild(emitter);
+});
 </script>
 
 <template>
-  <div class="auth-container">
+  <div class="auth-container" @click="handleBackgroundClick">
     <div class="auth-card">
       <h1 class="auth-title">{{ isLogin ? 'Connexion' : 'Inscription' }}</h1>
       
@@ -98,7 +196,6 @@ async function submitAuth() {
           >
           <label class="input-label">Mot de passe</label>
           
-          <!-- Ajout de l'icône d'aide avec tooltip -->
           <div v-if="!isLogin" class="password-help">
             <span class="help-icon">?</span>
             <div class="help-tooltip">
@@ -113,7 +210,6 @@ async function submitAuth() {
           </div>
         </div>
         
-        <!-- Password Strength Meter -->
         <div v-if="!isLogin" class="password-strength">
           <div class="strength-meter">
             <div 
@@ -133,7 +229,7 @@ async function submitAuth() {
         </div>
         
         <button type="submit" class="auth-button">
-          {{ isLogin ? 'Se connecter' : 'S\'inscrire' }}
+          {{ isLogin ? 'Se connecter' : "S'inscrire" }}
         </button>
       </form>
       
@@ -156,6 +252,9 @@ async function submitAuth() {
   min-height: 100vh;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   padding: 20px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
 }
 
 .auth-card {
@@ -166,6 +265,9 @@ async function submitAuth() {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   padding: 40px;
   transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
 }
 
 .auth-title {
