@@ -27,7 +27,7 @@ public class RedirectConfiguration {
 
     private OncePerRequestFilter createRedirectFilter() {
         return new OncePerRequestFilter() {
-            // Modifiez la regex pour exclure /auth des redirections
+            // modifie la regex pour exclure /auth des redirections
             private final String REGEX = "(?!/actuator|/auth|/images|/_nuxt|/static|/index\\.html|/200\\.html|/favicon\\.ico|/sw\\.js).*$";
             private Pattern pattern = Pattern.compile(REGEX);
 

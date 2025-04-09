@@ -40,21 +40,45 @@ import { onMounted, ref } from 'vue';
 import type { Image } from './http-api';
 import LoginForm from './components/LoginForm.vue';
 import LogoutButton from './components/LogoutButton.vue';
+import ImageGenerator_OpenAI from './components/ImageGenerator_OpenAI.vue';
+import ImageGenerator_Gemini from './components/ImageGenerator_Gemini.vue';
 
 const isAuthenticated = ref(false);
-const darkMode = ref(false);
+const darkMode = ref(false); // nouvel état pour le dark mode stocker dans localstorage
 
-onMounted(() => {
-  isAuthenticated.value = localStorage.getItem('simpleAuth') === 'true';
+onMounted(async () => {
+  const token = localStorage.getItem('simpleAuth');
+  const username = localStorage.getItem('username');
+  
+  if (token && username) {
+    try {
+      //url pour gerer si token valide en linkant user et token pour verifier dans la map du serveur
+      const response = await fetch(
+        `http://localhost:8181/auth/validate-token?username=${encodeURIComponent(username)}&token=${encodeURIComponent(token)}`
+      );
+      
+      isAuthenticated.value = response.ok;
+      
+      if (!response.ok) {
+        localStorage.removeItem('simpleAuth');
+        localStorage.removeItem('username');
+      }
+    } catch (error) {
+      isAuthenticated.value = false;
+      localStorage.removeItem('simpleAuth');
+      localStorage.removeItem('username');
+    }
+  } else {
+    isAuthenticated.value = false;
+  }
+  
   darkMode.value = localStorage.getItem('darkMode') === 'true';
   updateTheme();
 });
 
 function handleLoginSuccess() {
   isAuthenticated.value = true;
-  localStorage.setItem('simpleAuth', 'true');
 }
-
 const selectedImage = ref<number | null>(null);
 const images = ref<Image[]>([]);
 
@@ -63,12 +87,14 @@ function updateSelectedImage(imageId: number | null) {
   selectedImage.value = imageId;
 }
 
+// fonction pour basculer entre dark/light mode
 function toggleDarkMode() {
   darkMode.value = !darkMode.value;
   localStorage.setItem('darkMode', darkMode.value.toString());
   updateTheme();
 }
 
+// appliqeu le theme
 function updateTheme() {
   if (darkMode.value) {
     document.documentElement.classList.add('dark');
@@ -78,11 +104,68 @@ function updateTheme() {
 }
 </script>
 
-<style scoped>
+<template>
+  <LoginForm v-if="!isAuthenticated" @login-success="handleLoginSuccess" />
+  <div v-else class="app-content">
+    <div class="header-controls">
+      <LogoutButton />
+      <button @click="toggleDarkMode" class="theme-toggle">
+        {{ darkMode ? '☀️ Light Mode' : '🌙 Dark Mode' }}
+      </button>
+    </div>
+    <SelectAndDelete @update-selected-image="updateSelectedImage" />
+    <UploadFile />
+    <ImageReactions :images="images" :selectedImageId="selectedImage" />
+    <hr>
+    <ImageGenerator_Gemini/>
+    <hr>
+    <ImageGenerator_OpenAI/>
+  </div>
+</template>
 
-.app-header {
-  width: 100%;
-  padding: 15px;
+<style>
+:root {
+  --bg-color: #f4f4f4;
+  --text-color: #333;
+  --card-bg: white;
+  --border-color: #ccc;
+  --primary-color: #007bff;
+  --primary-hover: #0056b3;
+  --shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  --danger-color: #dc3545;
+  --danger-hover: #c82333;
+  --success-color: #28a745;
+  --success-hover: #218838;
+  --info-color: #17a2b8;
+  --info-hover: #138496;
+}
+
+.dark {
+  --bg-color: #1a1a1a;
+  --text-color: #f0f0f0;
+  --card-bg: #2d2d2d;
+  --border-color: #444;
+  --primary-color: #4a90e2;
+  --primary-hover: #3a7bc8;
+  --shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  --danger-color: #e63946;
+  --danger-hover: #d90429;
+  --success-color: #2a9d8f;
+  --success-hover: #21867a;
+  --info-color: #4cc9f0;
+  --info-hover: #3aa8d8;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  background-color: var(--bg-color);
+  margin: 0;
+  padding: 0;
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.header-controls {
   display: flex;
   justify-content: space-between;
   align-items: center;

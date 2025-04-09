@@ -243,8 +243,8 @@ Besoin 17.
     <details>
     <summary>⚠️ Besoin Custom : Login</summary>
     nous avons implémenté à l'aide de spring-security une page de login/motdepasse
-    permettant de sécuriser l'accès aux photos de notre site. les utilisateurs sont stockées
-    dans la base de données avec leur mot de passe crypté pour éviter les fuites de données.
+    permettant de sécuriser l'accès aux commentaires de notre site. les utilisateurs sont stockées
+    dans la base de données avec leur mot de passe crypté pour éviter les fuites de données. 
     </details> 
 
 <details>

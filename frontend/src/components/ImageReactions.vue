@@ -19,7 +19,7 @@
     </ul>
 
     <div class="comment-input">
-      <input v-model="newComment" placeholder="Ajouter un commentaire..." />
+      <input v-model="newComment" placeholder="Ajouter un commentaire..." @keydown.enter="submitComment" />
       <button @click="submitComment" class="submit-comment-button">Envoyer</button>
     </div>
     
@@ -45,6 +45,7 @@ const comments = ref<Comment[]>([]);
 const newComment = ref<string>("");
 const isLiked = ref<boolean>(false);
 
+// Charge les likes
 async function loadLikes() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
     try {
@@ -55,21 +56,7 @@ async function loadLikes() {
   }
 }
 
-async function toggleLike() {
-  if (props.selectedImageId === null || props.selectedImageId === undefined) return;
-  
-  try {
-    if (isLiked.value) {
-      await removeLike(props.selectedImageId);
-    } else {
-      await addLike(props.selectedImageId);
-    }
-    await loadLikes();
-  } catch (error) {
-    console.error("Erreur like/dislike:", error);
-  }
-}
-
+// Charge les commentaires
 async function loadComments() {
   if (props.selectedImageId !== null && props.selectedImageId !== undefined) {
     try {

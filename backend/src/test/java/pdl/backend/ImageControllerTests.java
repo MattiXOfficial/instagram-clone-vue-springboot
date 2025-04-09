@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,19 +26,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-
 @SpringBootTest
-//@Import(SecurityConfig.class)
-//@WithMockUser(username = "testuser", roles = {"USER"})
 @AutoConfigureMockMvc
 @TestMethodOrder(OrderAnnotation.class)
 public class ImageControllerTests {
 
   @Autowired private MockMvc mockMvc;
+  @Autowired private ObjectMapper objectMapper;
 
   @BeforeAll
   public static void reset() {
@@ -173,17 +173,31 @@ public void createImageShouldReturnSuccess() throws Exception {
         .andExpect(status().isUnsupportedMediaType());
   }
 
-/*@Test
-  @Order(10)   
-  public void getReactionsOfImage() throws Exception {
-    this.mockMvc.perform(get("/images/1/reactions"))
-        .andDo(print())
-        .andExpect(status().isOk())
-        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
-  }*/
+  @Test
+  @Order(10)
+  public void getImageReactionsSuccess() throws Exception {
 
-  /*@Test
-  @Order(11)   
+      this.mockMvc.perform(get("/images/2/reactions"))
+              .andExpect(status().isOk())
+              .andExpect(jsonPath("$.id").exists())
+              .andExpect(jsonPath("$.name").exists())
+              .andExpect(jsonPath("$.likes_count").exists())
+              .andExpect(jsonPath("$.comments").isArray());
+  }
+
+  @Test
+  @Order(11)
+  public void getImageReactionsImageNotFound() throws Exception {
+
+      int invalidImageId = 99999;
+
+      this.mockMvc.perform(get("/images/" + invalidImageId + "/reactions"))
+              .andExpect(status().isNotFound()) 
+              .andExpect(jsonPath("$.error").value("Image not found"));
+  }
+
+  @Test
+  @Order(12)   
   public void addCommentAndLikeToAnImage() throws Exception {
     // add like
     this.mockMvc.perform(get("/images/2/reactions_addlike"))
@@ -195,14 +209,20 @@ public void createImageShouldReturnSuccess() throws Exception {
             .andExpect(status().isOk());
 
     // add comment
-    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_addcomment")
-    .content("Superbe photo !"))
+    Map<String, String> commentData = new HashMap<>();
+    commentData.put("comment", "Superbe photo !");
+    commentData.put("author", "John Doe");
+
+    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/2/reactions_addcomment")
+    .contentType(MediaType.APPLICATION_JSON)
+    .content(objectMapper.writeValueAsString(commentData)))
     .andDo(print())
-    .andExpect(status().isOk());
+    .andExpect(status().isOk())
+    .andExpect(content().string("Commentaire ajouté avec succès."));
 
     // remove comment
-    this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images/1/reactions_removecomment")
+    this.mockMvc.perform(MockMvcRequestBuilders.post("/images/2/reactions_removecomment")
     ).andDo(print())
     .andExpect(status().isOk());
-  }*/
+  }
 }
