@@ -1,7 +1,13 @@
-package pdl.backend;
-import okhttp3.*;
-import org.json.JSONObject;
+package pdl.backend.ai;
 import java.io.IOException;
+
+import org.json.JSONObject;
+
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 public class OpenAIGenerator {
 

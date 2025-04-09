@@ -1,8 +1,6 @@
-package pdl;
+package pdl.backend.utils;
 
 import java.awt.image.BufferedImage;
-
-import pdl.backend.HistogramManager;
 
 public enum DescriptorType {
 

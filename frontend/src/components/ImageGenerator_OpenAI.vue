@@ -3,7 +3,7 @@
       <h2>Générateur d’images</h2>
       <h4> OpenAI Dall-E 2</h4>
       <input v-model="prompt" placeholder="Décris une image..." class="prompt-input" />
-      <button @click="generate" :disabled="loading">
+      <button @click="generate" :disabled="loading" class="submit-button">
       {{ loading ? "Chargement..." : "Générer" }}
     </button>
   
@@ -47,3 +47,42 @@
   }
 }
   </script>
+
+<style scoped>
+
+.prompt-input {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+input {
+  flex-grow: 1;
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.submit-button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  flex-grow: 1;
+}
+
+.submit-button {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.submit-button:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+</style>

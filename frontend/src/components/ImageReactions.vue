@@ -2,13 +2,16 @@
   <div class="reactions-container">
     <div class="like-section">
       <button 
-        @click="toggleLike" 
-        class="heart-button"
-        :class="{ liked: isLiked }"
-      >
-        {{ isLiked ? '❤️' : '🤍' }}
+        @click="incrementLike" 
+        class="thumb-button up">
+        👍
       </button>
       <span class="like-count">{{ likesCount }}</span>
+      <button 
+        @click="decrementLike" 
+        class="thumb-button down">
+        👎
+      </button>
     </div>
   </div>
 
@@ -56,18 +59,25 @@ async function loadLikes() {
   }
 }
 
-async function toggleLike() {
+async function incrementLike() {
   if (props.selectedImageId === null || props.selectedImageId === undefined) return;
   
   try {
-    if (isLiked.value) {
-      await removeLike(props.selectedImageId);
-    } else {
-      await addLike(props.selectedImageId);
-    }
+    await addLike(props.selectedImageId);
     await loadLikes();
   } catch (error) {
-    console.error("Erreur like/dislike:", error);
+    console.error("Erreur like:", error);
+  }
+}
+
+async function decrementLike() {
+  if (props.selectedImageId === null || props.selectedImageId === undefined) return;
+  
+  try {
+    await removeLike(props.selectedImageId);
+    await loadLikes();
+  } catch (error) {
+    console.error("Erreur dislike:", error);
   }
 }
 
@@ -162,37 +172,47 @@ watch(() => props.selectedImageId, () => {
   gap: 10px;
 }
 
-.heart-button {
+.thumb-button {
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: 1.5rem;
   cursor: pointer;
   padding: 0 10px;
   transition: all 0.3s ease;
-  line-height: 1;
-}
-
-.heart-button:not(.liked) {
-  color: var(--text-color);
   opacity: 0.7;
 }
 
-.heart-button.liked {
-  color: #ff0000;
+.thumb-button:hover {
+  transform: scale(1.2);
+  opacity: 1;
 }
 
-.heart-button:hover {
+.thumb-button.active {
+  opacity: 1;
   transform: scale(1.2);
 }
 
-.heart-button:active {
-  transform: scale(1.5);
+.thumb-button.up.active {
+  color: #4CAF50; /* Vert pour like */
+}
+
+.thumb-button.down.active {
+  color: #f44336; /* Rouge pour dislike */
+}
+
+.like-section {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .like-count {
   font-size: 1.2rem;
   font-weight: bold;
+  min-width: 30px;
+  text-align: center;
 }
+
 
 .commentaire-container p {
   margin-top: 0;

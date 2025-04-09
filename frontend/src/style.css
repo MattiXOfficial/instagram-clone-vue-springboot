@@ -153,6 +153,18 @@ body {
   padding: 10px;
 }
 
+.ai-container{
+  flex: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background: var(--background-light);
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  width: 95%;
+} 
+
 .select-and-delete-container {
   display: flex;
   flex-direction: column;
@@ -161,6 +173,11 @@ body {
   border-radius: 10px;
   background: var(--background-light);
   box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dark .ai-container {
+  background: var(--background-dark);
+  box-shadow: none;
 }
 
 select {

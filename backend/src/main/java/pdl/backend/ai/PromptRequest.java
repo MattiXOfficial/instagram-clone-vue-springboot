@@ -1,4 +1,4 @@
-package pdl.backend;
+package pdl.backend.ai;
 
 public class PromptRequest {
     private String prompt;

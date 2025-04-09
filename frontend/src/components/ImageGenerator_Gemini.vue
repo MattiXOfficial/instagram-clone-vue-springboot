@@ -4,14 +4,15 @@
     <h4>Gemini 2.0 Flash Experimental</h4>
 
     <input v-model="prompt" placeholder="Décris une image..." class="prompt-input" />
-    <button @click="generateImage" :disabled="loading">
+    <button @click="generateImage" :disabled="loading" class="submit-button">
       {{ loading ? "Chargement..." : "Générer" }}
     </button>
 
     <div v-if="text" class="description">{{ text }}</div>
+    <br />
     <img v-if="imageSrc" :src="imageSrc" class="generated-image" />
 
-    <button v-if="imageSrc && !saving" @click="saveImage">Enregistrer l’image</button>
+    <button v-if="imageSrc && !saving" @click="saveImage" class="save-button">Enregistrer l’image</button>
     <p v-if="saving">Enregistrement en cours...</p>
     <p v-if="successMessage">{{ successMessage }}</p>
     <p v-if="countdown > 0">🔄 Rechargement dans {{ countdown }} seconde<span v-if="countdown > 1">s</span>...</p>
@@ -88,3 +89,48 @@ const saveImage = async () => {
   saving.value = false
 }
 </script>
+
+<style scoped>
+
+.prompt-input {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+input {
+  flex-grow: 1;
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.submit-button, .save-button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  flex-grow: 1;
+}
+
+.submit-button, .save-button { 
+ 
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.submit-button:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+.save-button:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+</style>

@@ -1,4 +1,4 @@
-package pdl.backend;
+package pdl.backend.utils;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -15,7 +15,7 @@ import javax.imageio.ImageIO;
 
 import com.pgvector.PGvector;
 
-import pdl.DescriptorType;
+import pdl.backend.ImageDao;
 
 public class HistogramManager {
 

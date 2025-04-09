@@ -14,10 +14,6 @@
           </button>
         </div>
       </div>
-      <hr>
-    <ImageGenerator_Gemini/>
-    <hr>
-    <ImageGenerator_OpenAI/>
     </div>
 
     <div class="main-content">
@@ -25,12 +21,19 @@
         <UploadFile />
         <SelectAndDelete @update-selected-image="updateSelectedImage" class="wide-select-delete" />
         <Compatibility :selectedImage="selectedImage" />
+
+        <div class="ai-container">
+          <ImageGenerator_Gemini/>
+          <ImageGenerator_OpenAI/>
+        </div>
       </div>
 
       <div class="right-section">
         <ImageReactions :images="images" :selectedImageId="selectedImage" class="expanded-comments" />
       </div>
+
     </div>
+
   </div>
 </template>
 
@@ -45,6 +48,7 @@ import LoginForm from './components/LoginForm.vue';
 import LogoutButton from './components/LogoutButton.vue';
 import ImageGenerator_OpenAI from './components/ImageGenerator_OpenAI.vue';
 import ImageGenerator_Gemini from './components/ImageGenerator_Gemini.vue';
+import Compatibility from './components/Compatibility.vue';
 
 const isAuthenticated = ref(false);
 const darkMode = ref(false); // nouvel état pour le dark mode stocker dans localstorage
@@ -122,6 +126,7 @@ function updateTheme() {
   z-index: 100;
 }
 
+
 .header-left, .header-right {
   display: flex;
   align-items: center;
@@ -135,9 +140,8 @@ function updateTheme() {
   margin-right: 20px;
 }
 
-/* Ajustez le contenu principal pour compenser le header fixe */
 .main-content {
-  margin-top: 80px; /* Hauteur du header + marge */
+  margin-top: 80px;
 }
 
 .app-content {

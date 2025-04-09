@@ -1,4 +1,4 @@
-package pdl.backend;
+package pdl.backend.utils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,6 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import pdl.backend.ImageDao;
 
 public class ReactionsManager {
 
