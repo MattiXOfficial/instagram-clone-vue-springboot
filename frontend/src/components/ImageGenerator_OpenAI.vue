@@ -2,7 +2,7 @@
     <div class=container>
       <h2>Générateur d’images</h2>
       <h4> OpenAI Dall-E 2</h4>
-      <input v-model="prompt" placeholder="Décris une image..." class="prompt-input" />
+      <input v-model="prompt" placeholder="Décrivez une image..." class="prompt-input" />
       <button @click="generate" :disabled="loading" class="submit-button">
       {{ loading ? "Chargement..." : "Générer" }}
     </button>

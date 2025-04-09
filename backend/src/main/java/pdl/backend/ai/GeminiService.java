@@ -22,9 +22,10 @@ public class GeminiService {
      * utilisé avec un appel REST
      * Ici on utilise Gemini 2.0 Flash Experimental car gratuit
      * Documentation : https://ai.google.dev/gemini-api/docs/image-generation?hl=fr
+     *                 https://ai.google.dev/gemini-api/docs/api-key?hl=fr
      */
 
-    private final String API_KEY = "AIzaSyA4HPsp39KupvEO4oYY29nARIZPeuEnXSI"; //A MODIFIER AVEC VOTRE CLE API
+    private final String API_KEY = "VOTRE_CLE_API"; //A MODIFIER AVEC VOTRE CLE API
     private final String ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=" + API_KEY;
 
     /*

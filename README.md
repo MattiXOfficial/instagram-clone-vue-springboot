@@ -38,6 +38,16 @@ Le client a été testé sur les navigateurs suivants :
 - Node.js (version recommandée : 18.x)  
 - npm 
 
+🔹 **Google Gemini** :
+- Un compte Google 
+- Votre clé API Google
+- [Configuration](#configuration-gemini)
+
+🔹 **OpenAI Dall-E** :
+- Un compte OpenAI payant permettant l'accés aux API 
+- Votre clé API OpenAI 
+- [Configuration](#configuration-openai)
+
 ### Instructions de déploiement
 
 #### Installation client/serveur
@@ -55,6 +65,26 @@ mvn --projects backend spring-boot:run
 ⚠️ Assurez-vous que PostgreSQL est bien installé et que la base de données est configurée avec l’extension **pgvector**.
 
 L'application est accessible via **http://localhost:8181** par défaut.
+
+### Configurations AI
+
+## Configuration-Gemini
+- Rendez vous [ici pour récuperer votre clé API Google](https://ai.google.dev/gemini-api/docs/api-key?hl=fr)
+- Sur le site de google cliquez sur **Obtenir une clé API Gemini dans Google AI Studio**
+- Une fois dans Google Studio AI, cliquez sur **Créer une clé API**
+- Copié-Collé la clé dans API_KEY du fichier [GeminiService.java](./backend/src/main/java/pdl/backend/ai/GeminiService.java)
+- Vous pouvez maintenant utiliser Gemini 2.0 Flash Experimental pour générer des images
+- Pour plus d'informations sur la génération d'images via Gemini, consulter la Doc officiel de [Google](https://ai.google.dev/gemini-api/docs/image-generation?hl=fr) 
+
+## Configuration-OpenAI
+- ⚠️ Nécessite un compte payant pour utiliser les API de OpenAI
+- Rendez vous [ici pour récuperer votre clé API OpenAI](https://platform.openai.com/api-keys)
+- Sur le site de OpenAI cliquez sur **Create new secret key** en haut à droite de la page
+- Renseignez le nom de votre clé (Optionnel)
+- Cliquez sur Create secret Key
+- Copié-Collé la clé dans API_KEY du fichier [OpenAIGenerator.java](./backend/src/main/java/pdl/backend/ai/OpenAIGenerator.java)
+- Pour plus d'informations sur la génération d'images via Dall-E, consulter la Doc officiel de [OpenAI](https://platform.openai.com/docs/api-reference/images) 
+
 
 ## Cahier des besoins
 <details>
@@ -255,7 +285,10 @@ Besoin 17.
 
 <details>
     <summary>⚠️ Besoin Custom : IA Générative</summary>
-    Work in progress...
+    Nous avons implémenté **Gemini 2.0 Flash Experimental** et **Dall-E 2**
+    permettant aux utilisateurs de générer des images à partir de texte. Les utilisateurs 
+    peuvent également si il le souhaite ajouter l'image généré dans la base de données 
+    et donc la sauvegardé. [Configurations AI](#configurations-ai)  
 </details> 
 </details> 
 
