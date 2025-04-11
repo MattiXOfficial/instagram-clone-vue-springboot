@@ -282,6 +282,13 @@ Besoin 17.
     nous avons implémenté les fonctionnalitées de like et commentaires
     permettant aux utilisateurs connectés d'intéragir avec les autres utilisateurs.  
 </details> 
+<details>
+    <summary>⚠️ Besoin Custom : Refonte UI/UX</summary>
+      Nous avons décider d'implémenter une nouvelle interface utilisateur, pour rendre plus facile
+      la navigation et l'expérience sur notre site. Nous avon,s décidé d'implémenter une interface sobre
+      et design. Nous avons utiliser une interface style 'bloc' pour délimiter les zones des images, des likes, des commentaires, et des IA génératives. Nous avons aussi désigné nos boutons pour avoir des couleurs un peu plus en corrélations avec leur utilité. Nous avons également implémenté un mode Sombre pour faciliter la vision de nos utilisateurs de la nuit. Nous avons aussi rajouté un carroussel au niveau de la galerie d'images pour une expérience plus fluide et intuitive.
+      --> De plus vous pouvez toujours retrouver notre première interface dans la Branche V1.
+</details> 
 
 <details>
     <summary>⚠️ Besoin Custom : IA Générative</summary>
