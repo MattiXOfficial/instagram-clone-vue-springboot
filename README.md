@@ -1,5 +1,5 @@
 # Project L2A - Dev logiciel
-
+--> Merci de lire en premier le fichier [Rendu_Final_L2A](/Rendu_Final_L2A.pdf)
 ## Description
 Ce projet consiste à développer une application de recherche d’image par similarité avec une architecture client-serveur. Le serveur repose sur Java et PostgreSQL pour l’indexation des images, tandis que le client utilise Vue.js et TypeScript.
 
