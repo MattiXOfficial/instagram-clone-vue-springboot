@@ -90,6 +90,7 @@ Le serveur garantit la persistance des données : le dossier images contient à 
 Le serveur permet d’indexer une image c’est-à-dire d’ajouter dans une base de
 données un enregistrement correspondant à l’image (identifiant et descripteur). Les descripteurs
 supportés sont l’histogramme 2D Teinte/Saturation et l’histogramme 3D RGB de l’image.
+ 
 </details>
 
 <details>
